@@ -1,0 +1,96 @@
+/*
+ * Entrance animation for the landing page's two tab-like switchers: the
+ * register toggle in the hero and the dataset task picker in #try.
+ *
+ * DELIBERATE DEPARTURE FROM THE DESIGN SYSTEM. The Glamli brand spec is
+ * explicit — design/Glamli-Design-System/readme.md, "Motion":
+ *
+ *     Almost none. Interactive elements transition background, border-color
+ *     and color over .15s ease; nothing else moves. No bounces, no springs,
+ *     no entrance animations, no skeleton shimmer, no parallax.
+ *
+ * This file adds exactly what that rule forbids, on the author's instruction
+ * and scoped to the landing page alone. The DS rule still governs every other
+ * screen, and the spec is intentionally left unedited: this is an exception,
+ * not a new standard. Do not import this sheet anywhere else.
+ *
+ * Why a stylesheet at all, when HomePage.tsx styles everything inline:
+ * @keyframes, animation-delay and :nth-of-type staggering have no inline
+ * equivalent. This is the page's only CSS file.
+ *
+ * On class names inside DsScope — normally forbidden (see ds/DsScope.tsx): the
+ * hazard there is a *legacy global* class silently resolving --border-strong or
+ * --danger against DS values. These classes are page-owned, namespaced
+ * glamli-home-*, and set only animation properties: no colour, no border, no
+ * token lookups. Nothing to collide with in either system.
+ *
+ * prefers-reduced-motion is handled upstream: ds.css applies
+ * `animation: none !important` to `.glamli-ds *`, which wins over everything
+ * here. No media query is repeated in this file.
+ */
+
+@keyframes glamli-home-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes glamli-home-item-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/*
+ * The panel itself. Replays on each switch because the element is given a React
+ * key tied to the selection — re-applying a class to a live element does not
+ * restart a CSS animation.
+ */
+.glamli-home-panel {
+  animation: glamli-home-panel-enter 260ms ease-out;
+}
+
+/*
+ * Contents follow the panel in sequence. `both` holds the from-state through
+ * the delay, so an item does not sit at full opacity and then jump to its
+ * start position when its turn arrives.
+ */
+.glamli-home-panel .glamli-home-item {
+  animation: glamli-home-item-enter 300ms ease-out both;
+}
+
+/*
+ * A ~50ms step, capped at the sixth item. The dataset card carries more rows
+ * than the three the ladder was sketched against, and an uncapped stagger would
+ * leave the last row of a seven-row table still arriving ~400ms in — long past
+ * the point where the reveal reads as deliberate rather than sluggish. Items
+ * beyond the sixth land together on the final beat.
+ */
+.glamli-home-panel .glamli-home-item:nth-of-type(1) {
+  animation-delay: 40ms;
+}
+.glamli-home-panel .glamli-home-item:nth-of-type(2) {
+  animation-delay: 90ms;
+}
+.glamli-home-panel .glamli-home-item:nth-of-type(3) {
+  animation-delay: 140ms;
+}
+.glamli-home-panel .glamli-home-item:nth-of-type(4) {
+  animation-delay: 190ms;
+}
+.glamli-home-panel .glamli-home-item:nth-of-type(5) {
+  animation-delay: 240ms;
+}
+.glamli-home-panel .glamli-home-item:nth-of-type(n + 6) {
+  animation-delay: 290ms;
+}

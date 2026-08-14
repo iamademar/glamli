@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" width="1000" height="660" role="img" aria-labelledby="jrn-title jrn-desc">
+  <title id="jrn-title">GLAMLI five-stage participant journey</title>
+  <desc id="jrn-desc">A participant moves through five stages: Upload, Domain, Setup, Run and Predict, with Explore as a sub-route of Upload. Each stage activates specific LLM agents and WEKA calls. The Run stage is expanded to show the API enqueueing a model run into Postgres, the worker claiming it with FOR UPDATE SKIP LOCKED, the deterministic executor stepping through validating, preparing data, training the baseline, training candidates, evaluating, running diagnostics and selecting a model, and progress streaming back to the browser over server-sent events. The executor contains no LLM; the assistant chat panel is available at every stage.</desc>
+
+  <defs>
+    <marker id="j-kraft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5B707E"></path>
+    </marker>
+    <marker id="j-sage" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0E62A8"></path>
+    </marker>
+    <marker id="j-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B87514"></path>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="660" fill="#F4F6F7"></rect>
+
+  <text x="14" y="26" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="15" font-weight="600" fill="#16232C">GLAMLI — participant journey</text>
+  <text x="14" y="44" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="9" fill="#3E5262">Five stages. Explore is a sub-route of Upload. Every stage grounds its agent in verified WEKA facts.</text>
+
+
+  <rect x="14" y="76" width="176" height="72" rx="4" fill="#E7F0F8" stroke="#0E62A8" stroke-width="1.5"></rect>
+  <text x="26" y="97" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.5" fill="#0E62A8">STAGE 1</text>
+  <text x="26" y="115" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="12.5" font-weight="600" fill="#0B4E86">Upload</text>
+  <text x="26" y="133" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="8" fill="#0B4E86">CSV / ARFF · normalise</text>
+  <text x="26" y="144" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#0E62A8">POST /api/datasets/uploads</text>
+
+  <rect x="212" y="76" width="176" height="72" rx="4" fill="#E7F0F8" stroke="#0E62A8" stroke-width="1.5"></rect>
+  <text x="224" y="97" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.5" fill="#0E62A8">STAGE 2</text>
+  <text x="224" y="115" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="12.5" font-weight="600" fill="#0B4E86">Domain</text>
+  <text x="224" y="133" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="8" fill="#0B4E86">target · task type · roles</text>
+  <text x="224" y="144" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#0E62A8">PUT …/domain-specification</text>
+
+  <rect x="410" y="76" width="176" height="72" rx="4" fill="#E7F0F8" stroke="#0E62A8" stroke-width="1.5"></rect>
+  <text x="422" y="97" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.5" fill="#0E62A8">STAGE 3</text>
+  <text x="422" y="115" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="12.5" font-weight="600" fill="#0B4E86">Setup</text>
+  <text x="422" y="133" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="8" fill="#0B4E86">plan · revise · confirm</text>
+  <text x="422" y="144" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#0E62A8">POST …/{id}/confirm</text>
+
+  <rect x="608" y="76" width="176" height="72" rx="4" fill="#E7F0F8" stroke="#0E62A8" stroke-width="2.2"></rect>
+  <text x="620" y="97" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.5" fill="#0E62A8">STAGE 4</text>
+  <text x="620" y="115" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="12.5" font-weight="600" fill="#0B4E86">Run</text>
+  <text x="620" y="133" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="8" fill="#0B4E86">AutoML execution</text>
+  <text x="620" y="144" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#0E62A8">expanded below ↓</text>
+
+  <rect x="806" y="76" width="180" height="72" rx="4" fill="#E7F0F8" stroke="#0E62A8" stroke-width="1.5"></rect>
+  <text x="818" y="97" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.5" fill="#0E62A8">STAGE 5</text>
+  <text x="818" y="115" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="12.5" font-weight="600" fill="#0B4E86">Predict</text>
+  <text x="818" y="133" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="8" fill="#0B4E86">score a row · explain</text>
+  <text x="818" y="144" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#0E62A8">POST /api/predictions</text>
+
+  <line x1="190" y1="112" x2="208" y2="112" stroke="#5B707E" stroke-width="1.6" marker-end="url(#j-kraft)"></line>
+  <line x1="388" y1="112" x2="406" y2="112" stroke="#5B707E" stroke-width="1.6" marker-end="url(#j-kraft)"></line>
+  <line x1="586" y1="112" x2="604" y2="112" stroke="#5B707E" stroke-width="1.6" marker-end="url(#j-kraft)"></line>
+  <line x1="784" y1="112" x2="802" y2="112" stroke="#5B707E" stroke-width="1.6" marker-end="url(#j-kraft)"></line>
+
+
+  <rect x="14" y="182" width="176" height="58" rx="4" fill="#ffffff" stroke="#0E62A8" stroke-width="1.2" stroke-dasharray="4,3"></rect>
+  <text x="26" y="200" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.5" fill="#5B707E">SUB-ROUTE OF UPLOAD</text>
+  <text x="26" y="217" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="11" font-weight="600" fill="#0B4E86">Explore</text>
+  <text x="26" y="232" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#0E62A8">/upload/explore · not a rail step</text>
+  <path d="M102,148 L102,178" fill="none" stroke="#0E62A8" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#j-sage)"></path>
+
+
+  <rect x="212" y="182" width="176" height="58" rx="4" fill="#ffffff" stroke="#D9E0E5" stroke-width="1.2"></rect>
+  <text x="224" y="200" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.8" font-weight="600" fill="#0B4E86">task_framing</text>
+  <text x="224" y="215" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">proposes ProblemSpecification</text>
+  <text x="224" y="230" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">participant freezes it</text>
+
+  <rect x="410" y="182" width="176" height="58" rx="4" fill="#ffffff" stroke="#D9E0E5" stroke-width="1.2"></rect>
+  <text x="422" y="200" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.8" font-weight="600" fill="#0B4E86">experiment_planner</text>
+  <text x="422" y="215" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">ExperimentPlan from closed</text>
+  <text x="422" y="230" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">model / preprocessing / metric ids</text>
+
+  <rect x="14" y="266" width="176" height="46" rx="4" fill="#ffffff" stroke="#D9E0E5" stroke-width="1.2"></rect>
+  <text x="26" y="284" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.8" font-weight="600" fill="#0B4E86">eda_checklist</text>
+  <text x="26" y="299" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">four-question card after upload</text>
+
+  <rect x="806" y="182" width="180" height="58" rx="4" fill="#ffffff" stroke="#D9E0E5" stroke-width="1.2"></rect>
+  <text x="818" y="200" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.8" font-weight="600" fill="#0B4E86">results_explainer</text>
+  <text x="818" y="215" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">narrates a verified report;</text>
+  <text x="818" y="230" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">runs async, client polls</text>
+
+
+  <rect x="14" y="344" width="972" height="212" rx="6" fill="none" stroke="#0E62A8" stroke-width="1.2" stroke-dasharray="4,3"></rect>
+  <text x="30" y="364" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="8" letter-spacing="0.08em" font-weight="600" fill="#0B4E86">STAGE 4 — RUN, EXPANDED</text>
+
+  <rect x="30" y="380" width="132" height="60" rx="4" fill="#ffffff" stroke="#0E62A8" stroke-width="1.4"></rect>
+  <text x="96" y="400" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="8" font-weight="600" fill="#0B4E86">FastAPI</text>
+  <text x="96" y="415" text-anchor="middle" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">enqueue model_run</text>
+  <text x="96" y="429" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#5B707E">status = queued</text>
+
+  <rect x="192" y="380" width="132" height="60" rx="4" fill="#E7F0F8" stroke="#0E62A8" stroke-width="1.4"></rect>
+  <text x="258" y="400" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="8" font-weight="600" fill="#0B4E86">Postgres queue</text>
+  <text x="258" y="415" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="6.8" fill="#0E62A8">FOR UPDATE</text>
+  <text x="258" y="426" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="6.8" fill="#0E62A8">SKIP LOCKED</text>
+  <text x="258" y="437" text-anchor="middle" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7" fill="#3E5262">no Redis / Celery</text>
+
+  <rect x="354" y="380" width="132" height="60" rx="4" fill="#ffffff" stroke="#0E62A8" stroke-width="1.4"></rect>
+  <text x="420" y="400" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="8" font-weight="600" fill="#0B4E86">worker claims</text>
+  <text x="420" y="415" text-anchor="middle" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">heartbeat · reclaim</text>
+  <text x="420" y="429" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#5B707E">1 run at a time</text>
+
+  <line x1="162" y1="410" x2="188" y2="410" stroke="#5B707E" stroke-width="1.5" marker-end="url(#j-kraft)"></line>
+  <line x1="324" y1="410" x2="350" y2="410" stroke="#5B707E" stroke-width="1.5" marker-end="url(#j-kraft)"></line>
+
+
+  <rect x="516" y="372" width="454" height="76" rx="4" fill="#E7F0F8" stroke="#0E62A8" stroke-width="1.8"></rect>
+  <text x="528" y="390" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="10.5" font-weight="600" fill="#0B4E86">Deterministic executor</text>
+  <text x="740" y="390" text-anchor="end" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.5" font-weight="600" fill="#0E62A8">NO LLM IN THE LOOP</text>
+  <text x="528" y="409" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#0B4E86">validating → preparing_data → training_baseline →</text>
+  <text x="528" y="422" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#0B4E86">training_candidates → evaluating → running_diagnostics → selecting_model</text>
+  <text x="528" y="440" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.2" fill="#3E5262">Preprocessing is baked into a WEKA FilteredClassifier, so predict-time parity holds and CV stays honest.</text>
+
+  <line x1="486" y1="410" x2="512" y2="410" stroke="#0E62A8" stroke-width="1.6" marker-end="url(#j-sage)"></line>
+
+
+  <path d="M743,448 L743,474 L96,474 L96,444" fill="none" stroke="#0E62A8" stroke-width="1.4" stroke-dasharray="3,3" marker-end="url(#j-sage)"></path>
+  <text x="420" y="469" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#0E62A8">SSE · named states stream to the browser — event names: state, error</text>
+
+
+  <rect x="516" y="490" width="220" height="52" rx="4" fill="#FBF1E0" stroke="#B87514" stroke-width="1.2"></rect>
+  <text x="528" y="507" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.8" font-weight="600" fill="#8A570F">recovery agent</text>
+  <text x="528" y="521" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.2" fill="#3E5262">diagnoses NO_MODEL / EXECUTION_FAILED</text>
+  <text x="528" y="534" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="6.6" font-weight="600" fill="#8A570F">≤1 retry/op · ≤2/run — enforced in Python</text>
+
+  <path d="M660,448 L660,486" fill="none" stroke="#B87514" stroke-width="1.3" stroke-dasharray="3,3" marker-end="url(#j-warn)"></path>
+  <text x="668" y="470" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="6.8" fill="#8A570F">on failure</text>
+
+
+  <rect x="756" y="490" width="214" height="52" rx="4" fill="#ffffff" stroke="#D9E0E5" stroke-width="1.2"></rect>
+  <text x="768" y="507" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.8" font-weight="600" fill="#0B4E86">ModelReport artifacts</text>
+  <text x="768" y="521" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.2" fill="#3E5262">leaderboard · per-fold CV · residuals</text>
+  <text x="768" y="534" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.2" fill="#3E5262">feature ranking · feature attention · model cards</text>
+
+  <line x1="863" y1="448" x2="863" y2="486" stroke="#0E62A8" stroke-width="1.4" marker-end="url(#j-sage)"></line>
+
+
+  <rect x="14" y="580" width="972" height="46" rx="4" fill="#ffffff" stroke="#0E62A8" stroke-width="1.2" stroke-dasharray="4,3"></rect>
+  <text x="30" y="600" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="8" font-weight="600" fill="#0B4E86">assistant_chat — persistent across every stage</text>
+  <text x="30" y="616" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">Read-only EDA tools only: no training, no prediction, no modification. Answers are grounded in verified dataset facts, never in free recall.</text>
+
+  <text x="986" y="650" text-anchor="end" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#5B707E">source: apps/web/src/app/stages.ts · apps/api/app/services/executor.py · apps/api/app/worker.py</text>
+</svg>

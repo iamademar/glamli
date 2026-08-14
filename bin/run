@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# Run the API, worker, and web dev server together in one terminal, with each
+# process's output prefixed and color-coded so the merged log stays readable.
+#
+# Requires bin/setup to have been run first (Python venv, npm installs,
+# Docker Compose services up). Ctrl+C stops all three.
+#
+# Usage: bin/run
+set -uo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+info()  { printf '\033[1;34m==>\033[0m %s\n' "$1"; }
+fail()  { printf '\033[1;31m✗\033[0m %s\n' "$1"; }
+
+APP_PY="apps/api/.venv/bin/python"
+if [ ! -x "$APP_PY" ]; then
+  fail "apps/api/.venv not found. Run bin/setup first."
+  exit 1
+fi
+
+if ! docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^glamli-postgres$'; then
+  fail "glamli-postgres is not running. Run bin/setup or: docker compose up -d postgres weka-api weka-mcp"
+  exit 1
+fi
+
+# Catch stale/orphaned processes (e.g. a previous uvicorn --reload child that
+# outlived its parent) before they cause a confusing "Address already in use".
+check_port() {
+  local port="$1" holder
+  holder="$(lsof -ti:"$port" 2>/dev/null || true)"
+  if [ -n "$holder" ]; then
+    fail "Port $port is already in use (pid $holder):"
+    ps -p "$holder" -o pid,command
+    fail "Stop it first, e.g.: kill $holder"
+    exit 1
+  fi
+}
+check_port 8000
+check_port 5173
+
+# Tag + colorize each line from a subprocess and re-emit it on our stdout.
+# Color codes: api=cyan, worker=magenta, web=yellow.
+prefix() {
+  local label="$1" color="$2"
+  sed -u "s/^/$(printf '\033[%sm[%s]\033[0m ' "$color" "$label")/"
+}
+
+# Each "cmd | prefix ..." pipeline's leaf process (uvicorn/worker/npm) ends up
+# a direct child of this script, with sed as a sibling (not a child of the
+# leaf) — so process-group / parent-child based killing of the tracked $!
+# (sed's pid) misses the leaf entirely. Instead, on cleanup we kill every
+# direct child of this script's own pid, then sweep grandchildren (npm's
+# vite, uvicorn's --reload worker) by pattern.
+PIDS=()
+
+STOPPING=0
+cleanup() {
+  trap - INT TERM EXIT
+  # A trap that fires mid-`sleep` in the poll loop below doesn't reliably
+  # unwind the whole script on `exit` alone in bash 3.2 — without this guard
+  # a second Ctrl+C would be needed once execution falls back into the loop.
+  [ "$STOPPING" -eq 1 ] && return
+  STOPPING=1
+  info "Stopping..."
+  local children
+  children="$(pgrep -P $$ 2>/dev/null || true)"
+  for pid in $children; do
+    pkill -P "$pid" 2>/dev/null || true
+    kill "$pid" 2>/dev/null || true
+  done
+  pkill -f "uvicorn app.main:app" 2>/dev/null || true
+  pkill -f "app\.worker" 2>/dev/null || true
+  pkill -f "node_modules/.bin/vite" 2>/dev/null || true
+  wait 2>/dev/null || true
+  kill -- $$ 2>/dev/null
+  exit 130
+}
+trap cleanup INT TERM EXIT
+
+info "Starting api, worker, web (Ctrl+C to stop all)"
+
+(cd apps/api && exec ../../"$APP_PY" -m uvicorn app.main:app --reload --port 8000) 2>&1 | prefix api 36 &
+PIDS+=("$!")
+
+(cd apps/api && exec ../../"$APP_PY" -m app.worker) 2>&1 | prefix worker 35 &
+PIDS+=("$!")
+
+(cd apps/web && exec npm run dev) 2>&1 | prefix web 33 &
+PIDS+=("$!")
+
+# Portable "wait for the first job to exit" — macOS ships bash 3.2, which
+# lacks `wait -n` (added in bash 4.3), so poll each pid instead.
+while true; do
+  for pid in "${PIDS[@]}"; do
+    if ! kill -0 "$pid" 2>/dev/null; then
+      wait "$pid" 2>/dev/null
+      EXIT_CODE=$?
+      fail "One process exited (code $EXIT_CODE) — stopping the rest."
+      exit "$EXIT_CODE"
+    fi
+  done
+  sleep 1
+done

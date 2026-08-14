@@ -1,0 +1,23 @@
+{
+  "name": "@glamli/study-events",
+  "version": "0.1.0",
+  "description": "Canonical GLAMLI research telemetry event schema (TypeScript side)",
+  "type": "module",
+  "main": "ts/index.ts",
+  "types": "ts/index.ts",
+  "exports": {
+    ".": "./ts/index.ts",
+    "./events.json": "./events.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

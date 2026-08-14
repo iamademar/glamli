@@ -1,0 +1,4981 @@
+  :root {
+    --bg: #f7f4ee;
+    --bg-elev: #fbf9f4;
+    --surface: #ffffff;
+    --surface-2: #f1ede5;
+    --border: #e6e0d4;
+    --border-strong: #d8d0bf;
+    --text: #2a2825;
+    --text-2: #6b6760;
+    --text-3: #9a9388;
+    --accent: #6f8a6a;        /* sage */
+    --accent-soft: #e3ebde;
+    --accent-ink: #43583f;
+    --warn: #b8763a;
+    --danger: #b65a4f;
+    --good: #6f8a6a;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 0 rgba(40,30,15,.04), 0 1px 2px rgba(40,30,15,.04);
+    --shadow-md: 0 1px 0 rgba(40,30,15,.04), 0 4px 14px rgba(40,30,15,.06);
+    --pad: 20px;
+    --gap: 16px;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Source Serif 4', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #1a1916;
+    --bg-elev: #211f1b;
+    --surface: #26241f;
+    --surface-2: #2e2b25;
+    --border: #36322b;
+    --border-strong: #44403a;
+    --text: #ebe7df;
+    --text-2: #a8a297;
+    --text-3: #75716a;
+    --accent-soft: #2d3a2a;
+    --accent-ink: #b6c8b1;
+    --upload-note-ink: #9fb6cf;
+    --upload-note-soft: #28323d;
+  }
+  [data-density="compact"] {
+    --pad: 14px;
+    --gap: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* Fixed viewport-height shell: #root is a flex column holding the
+     48px topbar then .app-shell. The page itself never scrolls — each
+     panel scrolls internally so the chat composer + workflow rail stay
+     pinned. Do not give #root/.app-shell a content-driven height. */
+  #root {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  button { font-family: inherit; font-size: inherit; cursor: pointer; }
+  input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+
+  /* ---- Buttons ---- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 32px; padding: 0 12px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-weight: 500;
+    transition: background .15s, border-color .15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fbf9f4;
+    border-color: transparent;
+  }
+  .btn-primary:hover { background: var(--accent-ink); }
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-2);
+  }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+  /* Inline text-link styled button (e.g. "try a sample dataset"). */
+  .link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: var(--accent-ink);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .link-button:hover { color: var(--accent); }
+  .btn-sm { height: 26px; padding: 0 9px; font-size: 12.5px; border-radius: 7px; }
+  .btn-icon {
+    width: 30px; height: 30px; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* ---- Panels ---- */
+  .panel {
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    min-width: 0;
+    min-height: 0;     /* allow the flex/grid child to scroll internally */
+    height: 100%;
+    overflow: hidden;  /* scrolling belongs to .panel-body, not the panel */
+    position: relative;/* containing block for .ask-panel-veil */
+  }
+  .panel:last-child { border-right: none; }
+  .panel-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px;
+  }
+  .panel-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+  .panel-body {
+    flex: 1; min-height: 0; overflow: auto;
+  }
+
+  /* ---- Layout ---- */
+  .app-shell {
+    display: grid;
+    grid-template-columns: 520px 1fr;
+    grid-template-rows: minmax(0, 1fr);  /* row never grows past the shell */
+    flex: 1;
+    min-height: 0;   /* lets the grid shrink so panels scroll internally */
+    height: auto;
+    overflow: hidden;
+  }
+  @media (max-width: 1280px) {
+    .app-shell { grid-template-columns: 440px 1fr; }
+  }
+  .view-toggle {
+    display: inline-flex;
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .view-toggle button {
+    border: none; background: transparent;
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-2);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .view-toggle button.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+  .view-toggle button:hover:not(.active) { color: var(--text); }
+  .view-header {
+    height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+    position: relative;
+  }
+  .view-header-meta {
+    position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; color: var(--text-3);
+  }
+
+  /* ---- Topbar ---- */
+  .topbar {
+    height: 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 600; letter-spacing: -.01em;
+  }
+  .brand-mark {
+    width: 22px; height: 22px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fbf9f4;
+    font-size: 11px; font-weight: 700;
+    font-family: var(--font-serif);
+  }
+  .topbar-meta { font-size: 12.5px; color: var(--text-2); display: flex; gap: 14px; align-items: center; }
+
+  /* ---- Chat ---- */
+  .chat-feed { padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+  .msg { display: flex; flex-direction: column; gap: 6px; max-width: 100%; }
+  .msg-meta { font-size: 11px; color: var(--text-3); display: flex; align-items: center; gap: 6px; }
+  .msg-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    line-height: 1.6;
+    font-size: 13.5px;
+  }
+  .msg-bubble p { margin: 0 0 8px; }
+  .msg-bubble p:last-child { margin: 0; }
+  .msg-bubble strong { color: var(--text); font-weight: 600; }
+  .msg-bubble code, .msg-bubble .ref {
+    background: var(--surface-2);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent-ink);
+  }
+  .msg.user .msg-bubble {
+    background: transparent;
+    border-color: transparent;
+    padding: 0;
+    color: var(--text-2);
+    font-style: italic;
+  }
+  .msg.user .msg-meta { color: var(--text-3); }
+  .typing-dot {
+    display: inline-block; width: 5px; height: 5px;
+    background: var(--text-3); border-radius: 50%;
+    margin-right: 3px;
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  .typing-dot:nth-child(2) { animation-delay: .15s; }
+  .typing-dot:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 0%,80%,100% { opacity: .25; } 40% { opacity: 1; } }
+
+  /* ---- EDA checklist card (assistant post-upload message) ---- */
+  .eda-card { display: flex; flex-direction: column; gap: 14px; }
+  .eda-intro { color: var(--text); }
+  .eda-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .eda-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-elev);
+    padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .eda-item-head { display: flex; align-items: baseline; gap: 8px; }
+  .eda-status {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    font-size: 11px; font-weight: 700; line-height: 1;
+    transform: translateY(2px);
+  }
+  .eda-status.done { background: var(--accent-soft); color: var(--accent-ink); }
+  .eda-status.attention { background: rgba(184, 118, 58, .16); color: var(--warn); }
+  .eda-status.todo { background: transparent; color: var(--text-3); }
+  .eda-question { font-weight: 600; color: var(--text); }
+  .eda-facts { display: flex; flex-direction: column; gap: 2px; padding-left: 26px; color: var(--text-2); }
+  .eda-fact p { margin: 0; }
+  .eda-fact-lead { color: var(--text-2); }
+  .eda-fact-list {
+    margin: 2px 0 0; padding-left: 18px;
+    display: flex; flex-direction: column; gap: 2px;
+    list-style: disc; color: var(--text-2);
+  }
+  .eda-fact-list li { margin: 0; }
+  .eda-fact-list li p { margin: 0; }
+  .eda-link { align-self: flex-start; margin-left: 26px; margin-top: 2px; }
+
+  .composer {
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+  .composer-box {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 10px 10px 8px 12px;
+    transition: border-color .15s;
+  }
+  .composer-box:focus-within { border-color: var(--accent); }
+  /* Point-and-ask writes a question in here while the user is looking out at the page, so
+     the box nudges to say "your question landed". A small displacement: this is a nudge
+     confirming success, not an error shake. */
+  .composer-box.is-wiggling { animation: composer-wiggle .4s ease; }
+  @keyframes composer-wiggle {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-3px); }
+    45%      { transform: translateX(3px); }
+    70%      { transform: translateX(-2px); }
+  }
+  /* The send hint sits at the left of this row and the point-and-ask button at the
+     right. At the panel's 520px they can run out of room, so let them wrap rather
+     than collide; align-items centres the button against the shorter hint text. */
+  .composer-hints { flex-wrap: wrap; row-gap: 4px; align-items: center; }
+  .composer textarea {
+    width: 100%; min-height: 40px; max-height: 140px;
+    border: none; outline: none; resize: none;
+    background: transparent;
+    font-size: 13.5px; line-height: 1.5;
+    transition: min-height .15s ease;
+  }
+  /* Focused composer opens to ~4 lines so a seeded/typed multi-line message is readable at
+     a glance (~4 × 20px line-height); reverts to ~1 line on blur when empty. Past 4 lines it
+     scrolls as before, capped by max-height. */
+  .composer textarea:focus { min-height: 84px; }
+  .composer-row {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  /* Point-and-ask toggle: reads as armed while the mode is on. */
+  .ask-toggle.is-on {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  /* Veil over the assistant panel while ask-mode is armed: the mode only listens on
+     main.panel, so this says "not in here". Absolute against .panel, which is why that
+     rule carries position: relative. */
+  .ask-panel-veil {
+    position: absolute; inset: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--bg-elev) 78%, transparent);
+    backdrop-filter: blur(1.5px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    cursor: default;
+    animation: ask-veil-fade .12s ease;
+  }
+  @keyframes ask-veil-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .ask-panel-veil-msg {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    max-width: 260px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  /* The composer hints row (and so the "Click and ask" toggle) paints ABOVE the veil, so
+     the user can always click the button again to cancel rather than only Esc. */
+  .composer-hints { position: relative; z-index: 2; }
+
+  /* ---- Point and ask ---- */
+  /* While armed, the whole main panel reads as "clickable to ask" — the cursor is the
+     affordance, and eligible blocks get a soft outline on hover. Note the cursor rule
+     below covers EVERY descendant, including ones pickAskTarget will refuse, so the
+     outline is the only signal that discriminates pickable from not. That is why its
+     coverage matters. */
+  .ask-mode, .ask-mode * { cursor: help !important; }
+
+  /* SYNC — this selector list mirrors ASK_TARGET_SELECTOR in
+     features/assistant/screenContext.ts. The invariant is one-directional: everything
+     point-and-ask can PICK must also outline here, or the affordance lies about what is
+     live. Two deliberate asymmetries, both asserted in askTargetParity.test.ts:
+
+       - `.dom-example`, `.predict-model-field` and `.predict-conf-block` are
+         outline-only. All three are picked via the data-ask-question opt-in, which
+         pickAskTarget checks BEFORE ASK_TARGET_SELECTOR, so none needs a structural entry
+         there. `.dom-example` has no action of its own — it is interactive ONLY while
+         armed, so this outline is its entire affordance. `.predict-model-field` is the
+         opposite case: it wraps a live <select>, and without an entry here the field
+         matched nothing, resolved to null, and sat inert while armed with no outline to
+         say so. `.predict-conf-block` and `.predict-result-value` are the /predict result
+         card's two headline blocks, declaring so a click asks about the confidence, or
+         about the answer, rather than scraping the whole card around it. All of them sit
+         well inside their container's padding, so the positive offset above is not
+         clipped.
+       - `.xp-pill`, `.xp-tile` and `.xp-col-tile` currently render as <button>, so the
+         first rule already covers them and their own entries below are redundant TODAY.
+         They are listed anyway: the parity test compares selector text, not rendered
+         markup, and a pill re-rendered as a non-button should not silently lose its
+         outline.
+
+     A selector missing here is invisible, not inert: the click still resolves and still
+     asks. Add an entry whenever you add one to ASK_TARGET_SELECTOR.
+
+     The inverse case — something that matches a selector here but must NOT be asked about
+     — is handled by the data-no-ask attribute (ASK_SKIP_ATTR), not by editing this list.
+     The /run hero's stat disclosure is a <button>, so the first rule below would outline
+     it; the :not() there is what keeps the affordance honest. Only that one control is
+     excluded — the hero's own .rr-cta button stays askable. */
+  .ask-mode button:not([data-no-ask]):hover,
+  .ask-mode [role="button"]:hover,
+  .ask-mode .xp-tile:hover,
+  .ask-mode .xp-col-tile:hover,
+  .ask-mode .rr-stat-tile:hover,
+  .ask-mode .dom-chip:hover,
+  .ask-mode .xp-pill:hover,
+  .ask-mode .dom-summary-row:hover,
+  .ask-mode .dom-example:hover,
+  .ask-mode .predict-model-field:hover,
+  .ask-mode .predict-conf-block:hover,
+  .ask-mode .predict-result-value:hover,
+  .ask-mode .card:hover,
+  .ask-mode .xp-ov-block:hover,
+  .ask-mode li:hover,
+  .ask-mode th:hover, .ask-mode td:hover, .ask-mode tr:hover,
+  .ask-mode h1:hover, .ask-mode h2:hover, .ask-mode h3:hover, .ask-mode p:hover,
+  .ask-mode section:hover {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  /* .rr-hero sets overflow:hidden and its tiles sit flush to the card edge, so the
+     positive offset above is clipped on the first and last tile — draw this ring inside
+     the tile instead. Separate rule, not a member of the group above: the parity test
+     matches that group by its `outline: 2px solid` body. */
+  .ask-mode .rr-stat-tile:hover { outline-offset: -2px; }
+
+  /* ---- Workflow stages ---- */
+  .workflow-body { padding: 28px 36px 60px; }
+  .workflow-body.wide { padding: 28px 36px 60px; }
+  .workflow-rail {
+    display: flex; gap: 4px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .rail-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    background: transparent;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .rail-item:hover:not(:disabled) { background: var(--surface-2); }
+  .rail-item:disabled { opacity: .45; cursor: not-allowed; }
+  .rail-item.active { background: var(--surface); border-color: var(--border); color: var(--text); font-weight: 500; }
+  .rail-item.complete .rail-num { background: var(--accent); color: #fbf9f4; border-color: transparent; }
+  .rail-num {
+    width: 20px; height: 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    font-size: 11px; font-weight: 600;
+    color: var(--text-2);
+  }
+  .rail-item.active .rail-num {
+    background: var(--text);
+    color: var(--bg-elev);
+    border-color: transparent;
+  }
+  /* The terminal stage is both active and complete while the user stands on it. The two
+     rules above are equal specificity, so `.active` would win on source order — this
+     higher-specificity rule keeps the completed check green. Separate rule, not a member
+     of either group above: the parity test matches those by their bodies. */
+  .rail-item.active.complete .rail-num {
+    background: var(--accent);
+    color: #fbf9f4;
+    border-color: transparent;
+  }
+
+  .stage-eyebrow {
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+  h1.stage-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -.015em;
+    margin: 6px 0 6px;
+    color: var(--text);
+  }
+  .stage-lede {
+    color: var(--text-2);
+    font-size: 15px;
+    margin: 0 0 24px;
+    max-width: 78ch;
+    text-wrap: pretty;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .card-pad { padding: 18px 20px; }
+  .card-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-row:last-child { border-bottom: none; }
+
+  /* ---- Drop zone ---- */
+  .dropzone {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    padding: 40px;
+    text-align: center;
+    transition: background .15s, border-color .15s;
+    cursor: pointer;
+  }
+  .dropzone:hover { background: var(--bg-elev); border-color: var(--accent); }
+
+  /* ---- Table ---- */
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  table.preview { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  table.preview th, table.preview td {
+    text-align: left; padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  table.preview th {
+    font-weight: 600; color: var(--text-2);
+    background: var(--bg-elev);
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em;
+  }
+  table.preview tbody tr:last-child td { border-bottom: none; }
+  table.preview tbody tr:hover { background: var(--bg-elev); }
+
+  /* ---- Column description field (Domain detail modal) ----
+     One column carries ONE description (the API field is a single string), so this is a
+     single auto-growing textarea. It replaced a bulleted list with Add/delete buttons,
+     whose implied multi-note structure never survived persistence — `buildSnapshot`
+     join(" ")s the notes array into that one string. */
+  .dom-detail-description {
+    display: block; width: 100%;
+    padding: 8px 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    font: inherit; font-size: 13px; line-height: 1.55;
+    resize: none; overflow: hidden;
+  }
+  .dom-detail-description::placeholder { color: var(--text-3); }
+  /* Stands in for the include/exclude control on the target's Model tab, which would
+     otherwise be empty (the target can't be excluded and can't leak to itself). */
+  .dom-detail-targetnote { margin: 4px 0 0; line-height: 1.55; }
+  /* The AI narrative, sitting below the include/exclude decision it informs, separated from
+     it by a rule. The leakage block (.dom-detail-warn) reuses this same class so the two
+     mutually-exclusive states of this slot share one design — see .dom-detail-warn-head. */
+  .dom-detail-narrative {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  /* The Explore column modal gives .xp-modal-theorized a top gap; the Domain narrative
+     provides its own top separation (margin/padding/border above), so neutralise it here. */
+  .dom-detail-narrative .xp-modal-theorized { margin-top: 0; margin-bottom: 0; }
+  /* Only present in the leak case (the narrative has no grounded+theorized pair spacing to
+     manage otherwise); keeps the gap between the two blocks the same in both states. */
+  .dom-detail-narrative .xp-modal-grounded { margin: 0 0 14px; }
+  .dom-detail-description:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  /* ---- Spec fields ---- */
+  .spec-field {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .spec-field:last-child { border-bottom: none; }
+  .spec-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-3); font-weight: 600; margin-bottom: 4px; }
+  .spec-value {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 6px 8px; margin: -6px -8px;
+    width: calc(100% + 16px);
+    font-size: 13.5px; color: var(--text);
+    line-height: 1.5;
+    resize: none;
+  }
+  .spec-value:hover { border-color: var(--border); background: var(--bg-elev); }
+  .spec-value:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+
+  /* ---- Predict stage (spreadsheet row, then the answer beneath it) ---- */
+  /* One column, read top to bottom: sheet → hint strip → picker + Predict → result.
+     The sheet gets the whole workspace (a wide dataset needs every pixel before it
+     starts scrolling), and the result card is the last row — it only exists once a
+     prediction has been made, so nothing holds space for an answer that isn't there. */
+  .predict-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: 18px;
+    min-width: 0;
+  }
+
+  /* -- The sheet -- */
+  .predict-sheet-card { overflow: hidden; }
+  /* The sheet scrolls horizontally on its own; the page body never does. */
+  .predict-sheet-scroll { overflow-x: auto; }
+  .predict-sheet {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    width: max-content;
+    min-width: 100%;
+  }
+  .predict-sheet th,
+  .predict-sheet td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .predict-sheet thead th {
+    background: var(--bg-elev);
+    color: var(--text-2);
+    font-weight: 500;
+    text-align: left;
+    padding: 7px 12px;
+  }
+  .predict-sheet tbody td { background: var(--surface); padding: 0; }
+
+  /* Overflow cue: a chip at the far end of the hint strip, NOT a table cell and NOT
+     floated over the header. A real column would take a grid slot and widen the table;
+     a pill parked on the header row covers the very column names it is advertising
+     (measured: it left 17px of "education" visible). Down here it overlays nothing, and
+     `margin-left: auto` pins it to the right edge — the direction it is pointing. */
+  .predict-scroll-cue {
+    margin-left: auto;
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border-radius: 999px;
+    padding: 1px 9px;
+    animation: predict-cue-in .15s ease-out;
+  }
+  @keyframes predict-cue-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .predict-scroll-cue { animation: none; }
+  }
+
+  /* The target column stays visible at the right edge — it is the whole point of the
+     row, and scrolling a wide dataset must never push the answer out of sight. */
+  .predict-sheet-y {
+    position: sticky; right: 0; z-index: 2;
+    border-left: 1px solid var(--border-strong);
+    border-right: none;
+  }
+  .predict-sheet thead .predict-sheet-y {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  .predict-sheet tbody .predict-sheet-y {
+    background: var(--accent-soft);
+    text-align: center;
+    padding: 6px 12px;
+    min-width: 88px;
+  }
+
+  .predict-sheet-flag { color: var(--warn); margin-right: 5px; vertical-align: -1px; }
+
+  /* Editable cells: the control fills the cell so the whole box is the hit target and
+     the sheet reads as a grid rather than a row of inputs. */
+  .predict-sheet-cell { position: relative; }
+  .predict-cell-input {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    padding: 7px 12px;
+    width: 100%;
+    min-width: 104px;
+    outline: none;
+    appearance: none;
+    border-radius: 0;
+  }
+  select.predict-cell-input { cursor: pointer; padding-right: 22px; }
+  .predict-sheet-cell:has(select)::after {
+    content: "";
+    position: absolute; right: 8px; top: 50%;
+    width: 7px; height: 7px; margin-top: -5px;
+    border-right: 1.5px solid var(--text-3);
+    border-bottom: 1.5px solid var(--text-3);
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+  .predict-sheet-cell:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+  .predict-cell-input option { font-family: var(--font-sans); }
+
+  .predict-y-pending { color: var(--text-3); font-size: 14px; }
+  .predict-y-answer {
+    display: inline-block;
+    font-size: 12px; font-weight: 500;
+    background: var(--accent-ink); color: var(--surface);
+    border-radius: 5px; padding: 2px 10px;
+  }
+  /* A stale answer no longer describes the row on screen — grey it rather than let it
+     keep looking authoritative. */
+  .predict-y-answer.is-stale { background: var(--text-3); }
+
+  /* -- Hint strip -- */
+  .predict-hint-strip {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 9px 14px;
+    background: var(--bg-elev);
+    border-top: 1px solid var(--border);
+    font-size: 12px; color: var(--text-2);
+    min-height: 38px;
+  }
+  .predict-hint-strip.is-caution { background: color-mix(in srgb, var(--warn) 8%, var(--bg-elev)); }
+  .predict-hint-col {
+    font-size: 11.5px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 5px; padding: 1px 8px; color: var(--text-2);
+  }
+  .predict-hint-caution { color: var(--warn); }
+
+  /* -- Sheet actions (model picker + submit) -- */
+  .predict-sheet-actions {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-top: 14px;
+  }
+  .predict-model-field { min-width: 260px; margin: 0; }
+  .predict-sheet-submit { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .predict-error { margin-top: 12px; color: var(--danger); }
+
+  /* -- Result card (the last row of the stack) -- */
+  .predict-result-card { padding: 20px; }
+  .predict-result-value {
+    font-family: var(--font-serif);
+    font-size: 26px; font-weight: 500; line-height: 1.2;
+    margin-bottom: 6px; color: var(--text);
+  }
+  .predict-result-value .mono { font-family: var(--font-mono); font-size: 15px; color: var(--text-2); }
+  .predict-result-answer { color: var(--accent-ink); }
+
+  .predict-stale {
+    background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--surface));
+    color: var(--warn);
+    border-radius: var(--radius);
+    padding: 9px 12px; margin-bottom: 12px;
+    font-size: 12.5px;
+    max-width: 78ch;
+  }
+
+  /* The card is full width now, but its contents are not all better for it. A
+     confidence bar stretched across the whole pane reads as a progress indicator
+     rather than a proportion, and running prose set to ~1200px per line is genuinely
+     harder to follow — the old 340px rail was providing this measure implicitly. */
+  .predict-conf { max-width: 520px; }
+  .predict-conf-track { height: 6px; }
+  .predict-conf-labels {
+    display: flex; justify-content: space-between; gap: 12px;
+    margin-top: 6px; font-size: 12px; color: var(--text-2);
+  }
+  .predict-conf-labels .mono { color: var(--text); }
+
+  /* Evidence panels: signals, flip hints, and the explainer narrative all share one
+     rhythm so the card reads as a single column of reasoning, held to a comfortable
+     measure rather than running the full width of the pane. */
+  .predict-panel { margin-bottom: 16px; max-width: 78ch; }
+  .predict-panel-title {
+    font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text-3); font-weight: 600;
+    margin: 0 0 8px;
+  }
+  .predict-signal {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 7px 0;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px; color: var(--text-2);
+  }
+  .predict-signal:last-child { border-bottom: 1px solid var(--border); }
+  .predict-chip {
+    font-size: 11.5px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 5px; padding: 1px 7px; color: var(--text-2);
+    flex-shrink: 0;
+  }
+  .predict-flip { font-size: 12.5px; color: var(--text-2); margin: 0 0 6px; }
+  .predict-flip:last-child { margin-bottom: 0; }
+
+  .predict-disclosure {
+    display: inline-flex; align-items: center; gap: 4px;
+    border: none; background: transparent; cursor: pointer; padding: 2px 0;
+    font-size: 12.5px; font-weight: 600; color: var(--accent-ink);
+  }
+  .predict-disclosure:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .predict-caret { display: inline-flex; transition: transform .15s ease; transform: rotate(-90deg); }
+  .predict-caret.open { transform: rotate(0deg); }
+
+  .predict-divider { border: none; border-top: 1px solid var(--border); margin: 4px 0 14px; }
+  .predict-result-actions { flex-wrap: wrap; }
+
+  /* ---- Progress ---- */
+  .progress-track { height: 4px; background: var(--surface-2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); transition: width .4s ease; }
+
+  /* ---- Tabs ---- */
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); }
+  .tab {
+    padding: 10px 14px;
+    border: none; background: transparent;
+    color: var(--text-2);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* ---- Pill / badge ---- */
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 8px;
+    border-radius: 100px;
+    font-size: 11.5px; font-weight: 500;
+    background: var(--surface-2);
+    color: var(--text-2);
+  }
+  .pill.good { background: var(--accent-soft); color: var(--accent-ink); }
+  .pill.warn { background: rgba(184, 118, 58, .14); color: var(--warn); }
+  .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* The Domain leakage warning (icon + reason + beginner primer) moved into the
+     detail modal in the chip-grid redesign — see .dom-detail-warn / .dom-chip.is-warn.
+     The old .leakage-warn-icon / .leakage-reason / .leakage-primer rules were removed. */
+
+  /* ---- FileCard ---- */
+  .filecard { margin-bottom: 18px; }
+  .filecard-iconpad {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent-ink);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .filecard-meta { font-weight: 500; }
+  .filecard-meta-sub { font-size: 12px; color: var(--text-2); }
+
+  .filecard-classifying-bar {
+    height: 4px; background: var(--surface-2);
+    border-radius: 2px; overflow: hidden; margin-top: 6px;
+  }
+  .filecard-classifying-bar > div {
+    height: 100%; width: 35%;
+    background: linear-gradient(90deg, transparent, var(--accent-ink), transparent);
+    animation: filecard-classify 1.2s linear infinite;
+  }
+  @keyframes filecard-classify {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(285%); }
+  }
+
+  /* ---- Domain page (multi-CSV additions) ---- */
+  .sources-card { margin-bottom: 24px; }
+  .sources-toggle {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    background: transparent; border: none; cursor: pointer;
+    padding: 14px 18px; font: inherit; color: var(--text);
+    text-align: left;
+  }
+  .sources-toggle:hover { background: var(--bg-elev); }
+  .sources-toggle-title { font-weight: 600; font-size: 13.5px; }
+  .sources-toggle-meta { font-size: 12px; color: var(--text-2); }
+  .sources-toggle .chev { transition: transform .15s; color: var(--text-3); }
+  .sources-toggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  .sources-body {
+    border-top: 1px solid var(--border);
+    padding: 14px 18px;
+    display: flex; flex-direction: column;
+  }
+
+  /* Per-source group headers on Domain */
+  .source-group { margin-bottom: 16px; }
+  .source-group-head {
+    font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--text-3); font-weight: 600;
+    margin: 18px 0 10px;
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .source-group-head:first-child { margin-top: 0; }
+  .source-group-head .mono { color: var(--accent-ink); }
+  .source-group-head .count { color: var(--text-3); font-weight: 500; }
+
+  /* ---- Skeleton ---- */
+  .skel { background: linear-gradient(90deg, var(--surface-2), var(--bg-elev), var(--surface-2)); background-size: 200% 100%; animation: skel 1.6s linear infinite; border-radius: 5px; }
+  @keyframes skel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  /* ---- Flowchart panel ---- */
+  .flow-canvas {
+    flex: 1;
+    position: relative;
+    background:
+      radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 1px) 0 0/22px 22px,
+      var(--bg);
+    overflow: hidden;
+  }
+  .flow-svg { position: absolute; inset: 0; pointer-events: none; }
+  .node {
+    position: absolute;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 10px 12px;
+    width: 152px;
+    box-shadow: var(--shadow-sm);
+    font-size: 12px;
+    cursor: grab;
+    user-select: none;
+  }
+  .node:active { cursor: grabbing; }
+  .node-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--text-3);
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .node-name { font-family: var(--font-mono); color: var(--accent-ink); font-size: 11.5px; font-weight: 500; }
+  .node-value { font-size: 13px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+  .node-input input {
+    width: 100%;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 4px 6px;
+    font-size: 12.5px;
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .node-input input:focus { border-color: var(--accent); }
+  .node.model {
+    width: 168px;
+    background: var(--surface);
+    text-align: center;
+    border: 1.5px solid var(--border-strong);
+  }
+  .node.model.lit {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .node.model.lit .node-name { color: var(--accent-ink); }
+  .node.output { background: var(--bg-elev); }
+  .node.output.predicted { background: var(--accent-soft); border-color: var(--accent); }
+  .node-handle {
+    position: absolute;
+    width: 8px; height: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 50%;
+    top: 50%; transform: translateY(-50%);
+  }
+  .node-handle.left { left: -5px; }
+  .node-handle.right { right: -5px; }
+
+
+  /* Stage 3 input node as a click-to-explain button. Hovering grows
+   * the node slightly (no info tooltip); clicking opens the per-feature
+   * explainer modal. */
+  .node.node-feature,
+  .node.node-feature:hover,
+  .node.node-feature:active {
+    cursor: pointer;
+  }
+  .node-feature {
+    appearance: none;
+    font: inherit;
+    color: inherit;
+    transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease;
+    transform-origin: center;
+    will-change: transform;
+  }
+  .node-feature:hover {
+    transform: scale(1.06);
+    box-shadow: var(--shadow-md);
+    border-color: var(--accent);
+    z-index: 5;
+  }
+  .node-feature:active { transform: scale(1.02); }
+  .node-feature:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Monospace example blocks inside the feature-explainer modal. */
+  .modal-code {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 0 0 12px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-x: auto;
+  }
+  .modal-code code { font-family: inherit; }
+
+  /* Suggested-prompt footer on the feature-explainer modal. */
+  .modal-suggest {
+    border-top: 1px solid var(--border);
+    background: var(--bg-elev);
+    padding: 14px 24px 16px;
+  }
+  .modal-suggest-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text-3);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .modal-suggest-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .modal-suggest-chip {
+    appearance: none;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent-ink) 20%, var(--accent-soft));
+    border-radius: 999px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: background .12s, border-color .12s, transform .12s;
+    text-align: left;
+  }
+  .modal-suggest-chip:hover {
+    background: var(--accent);
+    color: var(--on-accent, #fbf9f4);
+    border-color: transparent;
+    transform: translateY(-1px);
+  }
+  .modal-suggest-chip:hover code { color: inherit; }
+  .modal-suggest-chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .modal-suggest-chip code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  /* Inline "explain this in chat" affordance next to a technical term
+   * (Run stage: model name + F1 line). Recognition over recall — it
+   * tells the user help is right here. */
+  .info-chip {
+    appearance: none;
+    border: none;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    vertical-align: middle;
+    margin-left: 8px;
+    padding: 0;
+    cursor: pointer;
+    transition: background .12s, color .12s;
+  }
+  .info-chip:hover { background: var(--accent); color: var(--on-accent, #fbf9f4); }
+  .info-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---- Stage 3 input-node tooltips ---- */
+  .node.has-tooltip { overflow: visible; }
+  .node-tooltip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translateX(-50%) translateY(4px);
+    width: 260px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    text-align: left;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .12s ease, transform .12s ease;
+    transition-delay: 0s;
+    z-index: 20;
+  }
+  .node.has-tooltip:hover .node-tooltip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    transition-delay: .2s;
+  }
+  .node-tooltip::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid var(--surface);
+  }
+  .node-tooltip-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 8px; margin-bottom: 4px;
+  }
+  .node-tooltip-head .mono {
+    color: var(--accent-ink);
+    font-size: 12.5px; font-weight: 500;
+  }
+  .node-tooltip-type {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--text-3); font-weight: 600;
+  }
+  .node-tooltip-source {
+    font-size: 11.5px; color: var(--text-2); margin-bottom: 6px;
+  }
+  .node-tooltip-source .mono { color: var(--accent-ink); font-size: 11.5px; }
+  .node-tooltip-list {
+    margin: 6px 0 0; padding: 0 0 0 16px;
+    color: var(--text-2); font-size: 12px; line-height: 1.5;
+  }
+  .node-tooltip-list li { margin: 0 0 3px; }
+  .node-tooltip-list li:last-child { margin: 0; }
+
+  /* Data-prep block inside the input-node tooltip. Widens the tooltip
+   * to fit the Before/After table. */
+  .node-tooltip:has(.node-tooltip-prep) { width: 360px; }
+  .node-tooltip-prep {
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+  .node-tooltip-prep-eyebrow {
+    font-size: 10.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em;
+    color: var(--warn);
+    margin-bottom: 6px;
+  }
+  .node-tooltip-prep-headline {
+    font-size: 12.5px; font-weight: 500; color: var(--text);
+    line-height: 1.45; margin-bottom: 8px;
+  }
+  .node-tooltip-prep-para {
+    font-size: 11.5px; color: var(--text-2); line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .node-tooltip-prep-para:last-of-type { margin-bottom: 10px; }
+  .node-tooltip-prep-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .node-tooltip-prep-table th {
+    text-align: left; padding: 4px 6px;
+    font-size: 10px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--text-3); font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+  .node-tooltip-prep-table th:nth-child(2) {
+    border-right: 1px solid var(--border);
+  }
+  .node-tooltip-prep-table td {
+    padding: 3px 6px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .node-tooltip-prep-table tr:last-child td { border-bottom: none; }
+  .node-tooltip-prep-table td.mono {
+    font-family: var(--font-mono);
+    color: var(--accent-ink);
+    font-size: 11px;
+  }
+  .node-tooltip-prep-table td.num {
+    text-align: right;
+    color: var(--text-2);
+  }
+  .node-tooltip-prep-table td:nth-child(2) {
+    border-right: 1px solid var(--border);
+    padding-right: 10px;
+  }
+  .node-tooltip-prep-table td:nth-child(3) {
+    padding-left: 10px;
+  }
+
+  /* ---- Standalone CSV viewer page (viewer.html) ---- */
+  /* A normal document — Glide's documented happy path. No fixed
+   * modal layer, and #portal is left completely unstyled so Glide's
+   * inline cell editor positions itself correctly over the cell. */
+  .viewer-page {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .viewer-bar {
+    height: 48px;
+    flex: 0 0 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+  .viewer-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .viewer-grid {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ---- Modal (model-explainer) ---- */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(40, 30, 15, .35);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    z-index: 50;
+    animation: modal-fade-in .12s ease;
+  }
+  @keyframes modal-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .modal-panel {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 18px 48px rgba(40, 30, 15, .25);
+    width: min(640px, 100%);
+    max-height: calc(100vh - 48px);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  /* Content-heavy modals (e.g. the Model Card, with its metric grid + quick-checks
+     grid + confusion-matrix table) read cramped at the default 640px — widen to
+     80% of the viewport instead. */
+  .modal-panel--wide { width: min(80vw, 1100px); }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+  .modal-title {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 18px;
+    color: var(--text);
+  }
+  .modal-body {
+    overflow-y: auto;
+    padding: 20px 24px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .modal-body section { margin: 0; }
+  .modal-body section + section { margin-top: 0; }
+  .modal-body p { margin: 0 0 10px; color: var(--text); }
+  .modal-body p:last-child { margin: 0; }
+  .modal-body ul { margin: 0; padding-left: 18px; list-style: disc; }
+  .modal-body li { margin: 0 0 6px; color: var(--text); }
+  .modal-body li:last-child { margin: 0; }
+  .modal-body hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 18px 0;
+  }
+  .modal-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text-3);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .modal-strong {
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .modal-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .modal-row > div:first-child { flex: 1; min-width: 0; }
+
+  /* Carousel body — pinned min-height so short slides don't collapse the modal */
+  .modal-body-slide { min-height: 280px; }
+  .modal-body-slide section { animation: modal-slide-in .15s ease; }
+  @keyframes modal-slide-in {
+    from { opacity: 0; transform: translateX(6px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Footer with arrows + dot indicators + counter */
+  .modal-footer {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+  .modal-dots {
+    display: flex; align-items: center; gap: 8px;
+    flex: 1; justify-content: center;
+  }
+  .modal-dot {
+    width: 8px; height: 8px;
+    padding: 0;
+    border-radius: 50%;
+    border: none;
+    background: var(--border-strong);
+    cursor: pointer;
+    transition: background .15s, transform .15s;
+  }
+  .modal-dot:hover { background: var(--text-3); }
+  .modal-dot.active {
+    background: var(--accent);
+    transform: scale(1.25);
+  }
+  .modal-counter {
+    font-size: 12px;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+    min-width: 56px;
+    text-align: right;
+  }
+
+  .case-tabs {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; gap: 4px; overflow-x: auto;
+    background: var(--bg-elev);
+  }
+  .case-tab {
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 7px;
+    font-size: 12px;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .case-tab.active { background: var(--text); color: var(--bg-elev); border-color: transparent; }
+  .case-tab.add { border-style: dashed; color: var(--text-3); background: transparent; }
+
+  /* ---- Loading screen ---- */
+  .loading-stage { text-align: center; padding: 40px 20px; }
+  .loader {
+    width: 56px; height: 56px;
+    margin: 0 auto 24px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .status-line {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+  .status-line.done { color: var(--text); }
+  .status-line.active { background: var(--accent-soft); color: var(--accent-ink); }
+  .status-icon { width: 16px; flex-shrink: 0; }
+
+  /* ---- Plan rows ---- */
+  .plan-row {
+    display: grid;
+    grid-template-columns: 24px 1fr auto auto;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    align-items: center;
+  }
+  .plan-row:last-child { border-bottom: none; }
+  .plan-row.best { background: var(--accent-soft); }
+  .plan-name { font-family: var(--font-mono); font-size: 12.5px; }
+  .plan-score { font-variant-numeric: tabular-nums; font-weight: 500; }
+
+  /* ---- Model Card redesign (verdict / metric-grid / quick-checks / mistakes / evidence) ---- */
+  .mc-subtitle { margin: -6px 0 14px; }
+
+  .mc-verdict-row {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 560px) { .mc-verdict-row { grid-template-columns: 1fr; } }
+
+  .mc-verdict-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+  }
+  .mc-verdict-card--solo { grid-column: 1 / -1; }
+  .mc-verdict-headline {
+    font-weight: 600; font-size: 14.5px; color: var(--text);
+    margin: 10px 0 6px;
+  }
+  .mc-verdict-explanation { color: var(--text-2); margin: 0; }
+
+  /* Status chip — reuses .pill's shape, adds the 5 closed-vocabulary variants. */
+  .mc-status-chip {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; letter-spacing: .02em;
+  }
+  .mc-status-chip.good { background: var(--accent-soft); color: var(--accent-ink); }
+  .mc-status-chip.warn { background: color-mix(in srgb, var(--warn) 16%, var(--surface)); color: var(--warn); }
+  .mc-status-chip.danger { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+  .mc-status-chip.neutral { background: var(--surface-2); color: var(--text-2); }
+
+  .mc-metric-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .mc-stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+  .mc-stat-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--text-3); font-weight: 600; margin-bottom: 4px;
+  }
+  .mc-stat-value {
+    font-family: var(--font-mono); font-size: 17px; font-weight: 600; color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mc-quickchecks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 560px) { .mc-quickchecks { grid-template-columns: 1fr; } }
+  .mc-check {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 10px 12px;
+  }
+  .mc-check-icon {
+    flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  .mc-check-icon.good { background: var(--accent-soft); color: var(--accent-ink); }
+  .mc-check-icon.warn { background: color-mix(in srgb, var(--warn) 16%, var(--surface)); color: var(--warn); }
+  .mc-check-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-3); font-weight: 600; margin-bottom: 2px;
+  }
+  .mc-check-answer { font-size: 13px; color: var(--text); }
+
+  .mc-mistakes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 560px) { .mc-mistakes { grid-template-columns: 1fr; } }
+  .mc-mistakes-narrative p { margin: 0 0 12px; }
+  .mc-mistakes-ministats { display: flex; gap: 14px; }
+  .mc-ministat-value {
+    font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--text);
+  }
+  .mc-ministat-label { font-size: 11px; color: var(--text-3); }
+
+  .mc-confusion-table {
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    width: 100%;
+  }
+  .mc-confusion-table th, .mc-confusion-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .mc-confusion-table th { color: var(--text-3); font-weight: 600; background: var(--bg-elev); }
+  .mc-cell-correct { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+  .mc-cell-wrong { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
+
+  /* ---- 6-item review sections (baseline / unseen data / mistakes / … ) ---- */
+  .mc-section {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+  }
+  .mc-section:first-of-type { border-top: none; padding-top: 0; }
+  .mc-section-title {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-3); font-weight: 700; margin-bottom: 10px;
+  }
+  .mc-section-answers {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  @media (max-width: 560px) { .mc-section-answers { grid-template-columns: 1fr; } }
+  .mc-section-visual { margin-top: 12px; }
+
+  /* CV fold-spread strip — a min→max track with a tick per fold and the mean marked. */
+  /* Let the q2 card overflow so a tick/mean tooltip (which opens upward, above the
+     strip) isn't clipped by the shared `.card { overflow: hidden }`. Nothing in this
+     card bleeds to its rounded corners, so this is safe. */
+  .rr-foldspread-card { overflow: visible; }
+  .mc-foldspread { margin-top: 12px; }
+  .mc-foldspread-track {
+    position: relative; height: 22px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+  /* Each mark (fold tick or mean) lives in a zero-width wrapper positioned by
+     `left`; the mark and its hover/focus tooltip anchor to the wrapper so a
+     far-right tick's popover stays centred and doesn't clip the track. */
+  .mc-foldspread-markwrap { position: absolute; top: 0; bottom: 0; width: 0; }
+  .mc-foldspread-tick, .mc-foldspread-mean {
+    position: absolute; padding: 0; border: 0; background: transparent;
+    cursor: help;
+  }
+  /* Widen the invisible hit area beyond the 2–3px visible mark so hover/focus
+     is easy; the ::before is the visible line. */
+  .mc-foldspread-tick { top: 0; left: -6px; width: 14px; height: 22px; }
+  .mc-foldspread-mean { top: 0; left: -7px; width: 14px; height: 22px; }
+  .mc-foldspread-tick::before {
+    content: ""; position: absolute; top: 5px; left: 6px; width: 2px; height: 12px;
+    background: var(--text-3); border-radius: 1px;
+  }
+  .mc-foldspread-mean::before {
+    content: ""; position: absolute; top: 1px; left: 5.5px; width: 3px; height: 20px;
+    background: var(--accent); border-radius: 2px;
+  }
+  .mc-foldspread-tick:hover::before,
+  .mc-foldspread-tick:focus-visible::before { background: var(--text); width: 3px; }
+  .mc-foldspread-mean:hover::before,
+  .mc-foldspread-mean:focus-visible::before { background: var(--accent-ink); }
+  .mc-foldspread-tick:focus-visible,
+  .mc-foldspread-mean:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 3px;
+  }
+  .mc-foldspread-tip {
+    position: absolute; bottom: calc(100% + 8px); left: 0;
+    /* Centred over the mark mid-track, sliding to edge-aligned at the two ends
+       (see --tip-shift in reviewVisuals.tsx) so edge tooltips stay on-screen. */
+    transform: translateX(var(--tip-shift, -50%)); z-index: 20;
+    width: max-content; max-width: 240px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow-md);
+    padding: 8px 10px;
+    font-size: 12.5px; line-height: 1.5; color: var(--text);
+    font-weight: 400; letter-spacing: 0; text-transform: none;
+    text-align: left; white-space: normal;
+  }
+  .mc-foldspread-scale {
+    display: flex; justify-content: space-between; margin-top: 5px;
+    font-size: 11px; font-family: var(--font-mono); color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Feature-importance bars — sequential (one accent hue), highest merit on top. */
+  .mc-featurebars { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .mc-featurebar-row {
+    display: grid; grid-template-columns: 120px 1fr 52px; gap: 8px; align-items: center;
+  }
+  .mc-featurebar-name {
+    font-size: 12px; font-family: var(--font-mono); color: var(--text-2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mc-featurebar-track {
+    height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden;
+  }
+  .mc-featurebar-fill {
+    display: block; height: 100%;
+    background: var(--accent); border-radius: 999px;
+  }
+  .mc-featurebar-merit {
+    font-size: 11px; font-family: var(--font-mono); color: var(--text-3);
+    text-align: right; font-variant-numeric: tabular-nums;
+  }
+
+  /* Regression error plot — actual (x) vs predicted (y) with a y=x reference line. */
+  .mc-errorplot-wrap { display: inline-flex; flex-direction: column; gap: 6px; }
+  .mc-errorplot {
+    width: 220px; height: 220px; max-width: 100%;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  .mc-errorplot-diag { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 4 3; }
+  .mc-errorplot-dot { fill: var(--accent); fill-opacity: .7; }
+  .mc-errorplot-caption { margin: 0; }
+
+  /* Best-model modal "How it was reviewed" — condensed 6-item review as a plain list. */
+  .mc-review-summary {
+    margin: 8px 0 6px; padding-left: 18px;
+    font-size: 13.5px; line-height: 1.7; color: var(--text-2);
+  }
+  .mc-review-summary li { margin-bottom: 4px; }
+  .mc-review-summary strong { color: var(--text); font-weight: 600; }
+
+  /* Evidence accordion — same <details> chevron-toggle idiom used elsewhere. */
+  .mc-evidence {
+    margin-top: 4px;
+    border-top: 1px dashed var(--border);
+    padding-top: 12px;
+  }
+  .mc-evidence summary {
+    cursor: pointer;
+    font-size: 12.5px; font-weight: 600; color: var(--text-2);
+    list-style: none;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mc-evidence summary::-webkit-details-marker { display: none; }
+  .mc-evidence summary::before { content: "▸"; color: var(--text-3); }
+  .mc-evidence[open] summary::before { content: "▾"; }
+  .mc-evidence ul {
+    margin-top: 8px; font-size: 12px; color: var(--text-2);
+    padding-left: 16px;
+  }
+
+  /* ---- Run results page (single-page 6-question review) ----
+     The done-state of Stage 4: hero card with verdict pill + stat tiles, TOC
+     anchor chips, then six numbered question sections. Visual widgets inside
+     the sections reuse the mc-* classes above (fold spread, feature bars,
+     confusion table, error plot, ministats). */
+  .rr-page { display: flex; flex-direction: column; }
+
+  .rr-hero { overflow: hidden; }
+  .rr-hero-main {
+    display: flex; gap: 18px; padding: 22px 24px; align-items: flex-start; flex-wrap: wrap;
+  }
+  .rr-hero-check {
+    flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent-ink);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rr-hero-body { flex: 1; min-width: 260px; }
+  .rr-hero-title { font-size: 19px; }
+  .rr-hero-blurb { margin: 6px 0 0; color: var(--text-2); font-size: 14px; max-width: 560px; }
+  .rr-verdict-pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 12px;
+    border-radius: 999px; padding: 5px 14px;
+    font-size: 12.5px; font-weight: 600;
+  }
+  .rr-verdict-pill.good { background: var(--accent-soft); color: var(--accent-ink); }
+  .rr-verdict-pill.warn { background: color-mix(in srgb, var(--warn) 16%, var(--surface)); color: var(--warn); }
+  .rr-verdict-pill.danger { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+  .rr-verdict-pill.neutral { background: var(--surface-2); color: var(--text-2); }
+  .rr-cta { height: 44px; padding: 0 22px; font-size: 15px; border-radius: 10px; align-self: center; }
+
+  .rr-stat-tiles {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    border-top: 1px solid var(--border);
+  }
+  .rr-stat-tile { padding: 14px 20px; border-right: 1px solid var(--border); }
+  .rr-stat-tile:last-child { border-right: none; }
+  .rr-stat-label {
+    font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+    color: var(--text-3); font-weight: 600;
+  }
+  .rr-stat-value {
+    font-family: var(--font-mono); font-size: 21px; margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rr-stat-value.bad { color: var(--danger); }
+  .rr-stat-sub { font-size: 13px; color: var(--text-3); }
+  .rr-stat-note { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+  /* Hero stat disclosure — beginner/intermediate see a cut of the tiles up front and the
+     rest behind this toggle; advanced gets every tile and no toggle at all. */
+  .rr-stat-more { border-top: 1px solid var(--border); padding: 8px 20px; }
+  .rr-stat-disclosure {
+    display: inline-flex; align-items: center; gap: 4px;
+    border: none; background: transparent; cursor: pointer; padding: 2px 0;
+    font-size: 12.5px; font-weight: 600; color: var(--accent-ink);
+  }
+  .rr-stat-disclosure:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .rr-stat-caret { display: inline-flex; transition: transform .15s ease; transform: rotate(-90deg); }
+  .rr-stat-caret.open { transform: rotate(0deg); }
+  /* display:grid above beats the user-agent [hidden] rule — without this the collapsed
+     group renders fully visible and the disclosure silently does nothing. */
+  .rr-stat-tiles[hidden] { display: none; }
+
+  .rr-toc { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0 4px; }
+  .rr-toc-chip {
+    font-size: 12.5px; color: var(--text-2); text-decoration: none;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 12px;
+  }
+  .rr-toc-chip:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+  .rr-section { margin-top: 30px; }
+  .rr-section-head { display: flex; gap: 14px; align-items: baseline; scroll-margin-top: 80px; }
+  .rr-section-number { color: var(--text-3); font-size: 14px; }
+  .rr-section-title {
+    font-family: var(--font-serif); font-weight: 600; font-size: 22px; margin: 0;
+  }
+  .rr-section-intro { margin: 8px 0 14px 34px; color: var(--text-2); font-size: 14px; max-width: 640px; }
+  .rr-indent { margin-left: 34px; }
+  .rr-section > .card, .rr-section > .rr-mistakes-grid, .rr-section > .rr-stack,
+  .rr-section > .rr-fit-grid { margin-left: 34px; }
+  @media (max-width: 700px) {
+    .rr-section-intro, .rr-indent,
+    .rr-section > .card, .rr-section > .rr-mistakes-grid, .rr-section > .rr-stack,
+    .rr-section > .rr-fit-grid { margin-left: 0; }
+  }
+
+  .rr-verdict-line { margin: 14px 0 0; font-size: 13.5px; color: var(--text); max-width: 640px; }
+  .rr-adv-note { margin: 8px 0 0; max-width: 640px; }
+  .rr-card-title { font-weight: 600; font-size: 14px; }
+  .rr-card-note { margin: 8px 0 0; font-size: 13px; color: var(--text-2); line-height: 1.6; max-width: 640px; }
+  .rr-stack { display: flex; flex-direction: column; gap: 10px; }
+
+  /* Q1 — leaderboard with inline-expanding rows. */
+  .rr-leaderboard { overflow: hidden; }
+  .rr-leaderboard-head {
+    padding: 14px 20px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: 14px;
+  }
+  .rr-row-wrap { border-bottom: 1px solid var(--border); }
+  .rr-row-wrap:last-of-type { border-bottom: none; }
+  .rr-row {
+    display: flex; align-items: center; gap: 14px; width: 100%;
+    padding: 13px 20px; cursor: pointer; text-align: left;
+    background: var(--surface); border: none; font: inherit; color: inherit;
+  }
+  .rr-row:hover, .rr-row.open { background: var(--bg-elev); }
+  .rr-row.failed { cursor: default; }
+  .rr-row.failed:hover { background: var(--surface); }
+  .rr-row-rank { color: var(--text-3); font-size: 12px; width: 24px; flex-shrink: 0; }
+  .rr-row-name { font-size: 14px; flex: 1; min-width: 0; }
+  .rr-row-badge {
+    font-size: 12px; border-radius: 999px; padding: 3px 10px; white-space: nowrap;
+  }
+  .rr-row-badge.good { background: var(--accent-soft); color: var(--accent-ink); }
+  .rr-row-badge.warn { background: color-mix(in srgb, var(--warn) 16%, var(--surface)); color: var(--warn); }
+  .rr-row-badge.danger { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+  .rr-row-badge.neutral { background: var(--surface-2); color: var(--text-2); }
+  .rr-row-score { font-size: 15px; width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
+  .rr-row-chev { color: var(--text-3); font-size: 12px; width: 14px; text-align: center; }
+  .rr-row-detail { padding: 4px 20px 18px 58px; background: var(--bg-elev); }
+  .rr-row-detail p { margin: 6px 0 0; font-size: 13.5px; color: var(--text); max-width: 620px; }
+  .rr-row-detail strong { font-weight: 600; }
+  .rr-row-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .rr-chip-stat {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 8px 14px; min-width: 100px;
+  }
+  .rr-chip-label { font-size: 11px; color: var(--text-3); }
+  .rr-chip-value {
+    font-family: var(--font-mono); font-size: 14px; margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Layer 2 — the deterministic, number-bearing review sentence. */
+  .rr-row-detail p.rr-row-prose { color: var(--text-2); }
+
+  /* Layer 3 — the nested "Show the numbers" / "More metrics" disclosure. Lives inside
+     .rr-row-detail, which is a SIBLING of the row button, so this is never a nested
+     button. Same affordance as the hero's .rr-stat-disclosure, one size down. */
+  .rr-row-numbers { margin-top: 12px; }
+  .rr-chip-disclosure {
+    display: inline-flex; align-items: center; gap: 4px;
+    border: none; background: transparent; cursor: pointer; padding: 2px 0;
+    font-size: 12.5px; font-weight: 600; color: var(--accent-ink);
+  }
+  .rr-chip-disclosure:hover { text-decoration: underline; }
+  .rr-chip-disclosure:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px;
+  }
+  /* display:flex above beats the user-agent [hidden] rule — without this the collapsed
+     chip group stays visible and the toggle silently does nothing. */
+  .rr-row-chips[hidden] { display: none; }
+  /* Glossed chips are taller than bare ones; keep siblings top-aligned, not stretched. */
+  .rr-row-chips { align-items: flex-start; }
+  .rr-chip-gloss { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+  .rr-chip-gloss.warn { color: var(--warn); }
+  .rr-chip-gloss.bad { color: var(--danger); }
+
+  /* Q3 — confusion matrix + caught/missed tiles (+ advanced per-class table). */
+  .rr-mistakes-grid {
+    display: grid; grid-template-columns: 1fr 280px; gap: 16px; align-items: start;
+  }
+  @media (max-width: 700px) { .rr-mistakes-grid { grid-template-columns: 1fr; } }
+  .rr-mistakes-grid .mc-mistakes-ministats { flex-direction: column; gap: 10px; }
+  .rr-mistakes-grid .mc-mistakes-ministats > div {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px 16px;
+  }
+  .rr-confusion-caption { margin: 12px 0 0; }
+  .mc-ministat-value.good { color: var(--accent-ink); }
+  .mc-ministat-value.bad { color: var(--danger); }
+  .rr-perclass { margin-top: 14px; }
+  .rr-table-eyebrow {
+    font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--text-3); font-weight: 600; margin-bottom: 10px;
+  }
+  .rr-perclass-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .rr-perclass-table th {
+    text-align: right; font-weight: 400; color: var(--text-3); font-size: 12px; padding: 6px 8px;
+  }
+  .rr-perclass-table th:first-child { text-align: left; }
+  .rr-perclass-table td { padding: 8px; text-align: right; border-top: 1px solid var(--border); }
+  .rr-perclass-table td:first-child { text-align: left; }
+  .rr-perclass-table td.bad { color: var(--danger); }
+
+  /* Q4 — class balance bar. */
+  .rr-balance-bar {
+    display: flex; height: 12px; border-radius: 6px; overflow: hidden;
+    margin-top: 10px; max-width: 520px;
+  }
+  .rr-balance-seg.seg-0, .rr-balance-swatch.seg-0 { background: var(--accent); }
+  .rr-balance-seg.seg-1, .rr-balance-swatch.seg-1 { background: var(--warn); }
+  .rr-balance-seg.seg-2, .rr-balance-swatch.seg-2 { background: var(--text-3); }
+  .rr-balance-seg.seg-3, .rr-balance-swatch.seg-3 { background: var(--danger); }
+  .rr-balance-seg.seg-4, .rr-balance-swatch.seg-4 { background: var(--accent-ink); }
+  .rr-balance-seg.seg-5, .rr-balance-swatch.seg-5 { background: var(--border-strong); }
+  .rr-balance-legend {
+    display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-3); margin-top: 6px;
+  }
+  .rr-balance-swatch {
+    display: inline-block; width: 8px; height: 8px; border-radius: 2px;
+  }
+
+  /* Q5 — feature-importance bar caption. */
+  .rr-featurebars-caption { margin-top: 8px; }
+
+  /* Q5 — "what the model paid attention to": expandable feature rows with per-range
+     bins (class-rate bars or regression deviation bars) and a bin → example-rows modal. */
+  .rr-att-card { padding: 8px 20px; }
+
+  /* Multiclass class picker. */
+  .rr-att-picker {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 0 14px; border-bottom: 1px solid var(--border);
+  }
+  .rr-att-picker-label { font-size: 12.5px; color: var(--text-3); margin-right: 2px; }
+  .rr-att-class-btn {
+    font-size: 12.5px; color: var(--text-2);
+    background: none; border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 12px; cursor: pointer;
+  }
+  .rr-att-class-btn:hover { border-color: var(--accent); color: var(--text); }
+  .rr-att-class-btn.active {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink);
+  }
+
+  /* Quiet header row above the feature rows: heads the "Column", "Description", and
+     signal (cells + band) areas. Shares the row grid so its labels line up with the
+     columns below; muted and small so it never competes with the section title. */
+  .rr-att-headrow {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) 56px 110px 64px 20px; gap: 14px;
+    align-items: baseline; padding: 4px 0 8px; border-bottom: 1px solid var(--border);
+  }
+  .rr-att-headrow-name,
+  .rr-att-headrow-desc,
+  .rr-att-headrow-signal {
+    font-size: 11.5px; letter-spacing: .02em; color: var(--text-3);
+  }
+  /* The signal label heads the whole signal cluster (cells + band + score + chevron), so it
+     has room to stay on one line. */
+  .rr-att-headrow-signal { grid-column: 3 / -1; }
+
+  .rr-att-row { border-top: 1px solid var(--border); }
+  .rr-att-row:first-of-type { border-top: none; }
+  /* Row top line: the expand button (name + description + signal cells + band) spans the
+     first four columns, then the score tooltip, then the chevron toggle — kept as separate
+     interactive elements so the score never toggles the row and vice-versa. */
+  .rr-att-toprow {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) 56px 110px 64px 20px; gap: 14px;
+    align-items: center; padding: 12px 0;
+  }
+  .rr-att-header {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) 56px 110px; grid-column: 1 / 5;
+    gap: 14px; align-items: center; width: 100%;
+    background: none; border: none; cursor: pointer; text-align: left; font: inherit;
+    padding: 0;
+  }
+  .rr-att-header:hover .rr-att-name { color: var(--text); }
+  .rr-att-name {
+    display: block; font-size: 13.5px; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* Description cell: the participant's own one-line note reminding what the column is
+     (empty when they never documented it). Ellipsised; a hover popover (below) shows the
+     full text when it's actually clipped. */
+  .rr-att-desc-wrap { position: relative; min-width: 0; }
+  .rr-att-desc {
+    display: block; font-size: 12px; color: var(--text-3); cursor: default;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* Full-note popover, shown on hover/focus only when the note is truncated. Adapted from
+     .rr-att-scorehelp-pop, left-anchored (the column sits mid-row). */
+  .rr-att-desc-pop {
+    position: absolute; top: calc(100% + 6px); left: 0; z-index: 20;
+    width: max-content; max-width: 320px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow-md);
+    padding: 10px 12px;
+    font-size: 12.5px; line-height: 1.5; color: var(--text);
+    white-space: normal; text-align: left;
+  }
+  /* Stepped "signal cells": four bars of rising height, the first `level` filled. */
+  .rr-att-cells { display: inline-flex; align-items: flex-end; gap: 3px; height: 21px; }
+  .rr-att-cell { width: 7px; border-radius: 2px; background: var(--surface-2); }
+  .rr-att-cell.on { background: var(--accent); }
+  .rr-att-cell:nth-child(1) { height: 9px; }
+  .rr-att-cell:nth-child(2) { height: 13px; }
+  .rr-att-cell:nth-child(3) { height: 17px; }
+  .rr-att-cell:nth-child(4) { height: 21px; }
+  .rr-att-band { font-size: 13px; color: var(--text-2); }
+  .rr-att-header:hover .rr-att-band { color: var(--text); }
+
+  /* Score cell as an accessible disclosure (click/tap/keyboard), adapted from the Predict
+     field-info popover. The button keeps the old .rr-att-value typography. */
+  .rr-att-scorehelp { position: relative; display: block; justify-self: end; }
+  .rr-att-scorehelp-btn {
+    font-size: 12px; color: var(--text-3); text-align: right;
+    font-variant-numeric: tabular-nums;
+    background: none; border: none; padding: 2px 4px; margin: -2px -4px;
+    border-radius: 5px; cursor: pointer;
+  }
+  .rr-att-scorehelp-btn:hover,
+  .rr-att-scorehelp-btn:focus-visible { color: var(--accent-ink); background: var(--bg-elev); }
+  .rr-att-scorehelp-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .rr-att-scorehelp-pop {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 20;
+    width: max-content; max-width: 280px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow-md);
+    padding: 10px 12px;
+    font-size: 12.5px; line-height: 1.5; color: var(--text);
+    font-weight: 400; letter-spacing: 0; text-align: left; white-space: normal;
+  }
+
+  .rr-att-chevron-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    justify-self: end; padding: 0; background: none; border: none; cursor: pointer;
+  }
+  .rr-att-chevron-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .rr-att-chevron {
+    width: 15px; height: 15px; color: var(--text-3);
+    transition: transform .18s ease;
+  }
+  .rr-att-row.open .rr-att-chevron { transform: rotate(180deg); }
+
+  .rr-att-detail {
+    margin: 2px 0 18px; padding: 16px 20px 18px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+  }
+  /* Plain-language direction sentence; the emphasised class/label reads in the accent. */
+  .rr-att-direction { margin: 0 0 14px; font-size: 14px; color: var(--text); max-width: 620px; }
+  .rr-att-direction code { color: var(--accent-ink); font-weight: 600; }
+  .rr-att-footnote { margin: 10px 0 0; }
+
+  /* A bin row — clickable, opens the example-rows modal. */
+  .rr-att-bin {
+    display: grid; grid-template-columns: 170px minmax(0, 1fr) 128px; gap: 14px;
+    align-items: center; width: 100%; padding: 7px 8px; margin-left: -8px;
+    background: none; border: none; border-radius: 8px; cursor: pointer;
+    text-align: left; font: inherit;
+  }
+  .rr-att-bin:hover:not(:disabled) { background: var(--accent-soft); }
+  .rr-att-bin:disabled { cursor: default; opacity: .55; }
+  .rr-att-bin-label { font-size: 12.5px; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+  .rr-att-glass { flex: none; color: var(--text-3); }
+  .rr-att-bin:hover:not(:disabled) .rr-att-glass { color: var(--accent-ink); }
+
+  /* Classification: the fill runs to the raw rate (0–100% of the track), so "59%" fills
+     59% — no scaling, no baseline tick. */
+  .rr-att-bin-track {
+    display: block; position: relative; height: 9px;
+    background: var(--surface); border-radius: 999px;
+  }
+  .rr-att-bin-fill { display: block; height: 100%; background: var(--accent-ink); border-radius: 999px; min-width: 3px; }
+
+  /* Regression: deviation bar around a centred mean tick, with an IQR whisker. */
+  .rr-att-dev-track { display: block; position: relative; height: 22px; }
+  .rr-att-dev-axis {
+    position: absolute; left: 0; right: 0; top: 9px; height: 4px;
+    background: var(--surface); border-radius: 999px;
+  }
+  .rr-att-dev-whisker { position: absolute; top: 10.5px; height: 1.5px; background: var(--border-strong); }
+  .rr-att-dev-bar { position: absolute; top: 7px; height: 8px; border-radius: 999px; }
+  .rr-att-dev-bar.pos { background: var(--accent-ink); }
+  .rr-att-dev-bar.neg { background: var(--danger); }
+  .rr-att-dev-center {
+    position: absolute; left: 50%; top: 2px; width: 0; height: 18px;
+    border-left: 2px dashed var(--border-strong);
+  }
+  .rr-att-bin-value {
+    font-size: 12.5px; color: var(--text); text-align: right; white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .rr-att-bin-value .pos { color: var(--accent-ink); }
+  .rr-att-bin-value .neg { color: var(--danger); }
+  /* Row-count sub-line under each bin value. */
+  .rr-att-bin-count { display: block; font-size: 11px; color: var(--text-3); }
+
+  /* Low-N range: too few rows to trust. Fill goes solid gray and the rate/count dim, so a
+     shaky estimate visibly recedes (see LOW_N_ROWS). */
+  .rr-att-bin.low-n .rr-att-bin-fill,
+  .rr-att-bin.low-n .rr-att-dev-bar { background: var(--text-3); }
+  .rr-att-bin.low-n .rr-att-bin-value,
+  .rr-att-bin.low-n .rr-att-bin-value .pos,
+  .rr-att-bin.low-n .rr-att-bin-value .neg,
+  .rr-att-bin.low-n .rr-att-bin-count { color: var(--text-3); }
+
+  /* Footer under the bins: what each bar encodes, plus a low-N key when any bin qualifies. */
+  .rr-att-binfoot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap; margin-top: 12px;
+  }
+  .rr-att-binfoot-key { display: inline-flex; align-items: center; gap: 8px; }
+  .rr-att-binfoot-swatch {
+    width: 22px; height: 8px; border-radius: 999px; background: var(--text-3); flex: none;
+  }
+
+  /* Example-rows modal. */
+  .rr-att-modal-code {
+    font-family: var(--font-mono); font-size: 15px;
+    background: var(--accent-soft); color: var(--accent-ink);
+    padding: 1px 7px; border-radius: 6px;
+  }
+  .rr-att-modal-sub { margin-bottom: 8px; }
+  .rr-att-modal-state { padding: 16px 0; }
+  .rr-att-modal-tablewrap { overflow-x: auto; }
+  .rr-att-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .rr-att-table th {
+    font-family: var(--font-mono); font-weight: 500; font-size: 12px; color: var(--text-3);
+    text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .rr-att-table td {
+    padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text-2); white-space: nowrap;
+  }
+  .rr-att-table th.hl, .rr-att-table td.hl {
+    background: var(--accent-soft); color: var(--accent-ink);
+  }
+  .rr-att-table th.hl { border-bottom: 2px solid var(--accent); }
+  .rr-att-chip {
+    font-family: var(--font-mono); font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent-ink);
+  }
+
+  @media (max-width: 620px) {
+    /* Drop the description, score, and word band; keep name, signal cells, chevron. */
+    .rr-att-headrow,
+    .rr-att-toprow { grid-template-columns: 100px 56px minmax(0, 1fr) 20px; }
+    .rr-att-header { grid-template-columns: 100px 56px minmax(0, 1fr); }
+    .rr-att-headrow-signal { grid-column: 2 / 3; }
+    .rr-att-headrow-desc,
+    .rr-att-desc-wrap,
+    .rr-att-desc,
+    .rr-att-scorehelp,
+    .rr-att-band { display: none; }
+    .rr-att-bin { grid-template-columns: 110px minmax(0, 1fr) 96px; gap: 10px; }
+  }
+
+  /* Q6 — good-fit / not-yet cards + recall suggestion + try-asking chips. */
+  .rr-fit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 700px) { .rr-fit-grid { grid-template-columns: 1fr; } }
+  .rr-fit-eyebrow {
+    font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 700;
+  }
+  .rr-fit-eyebrow.good { color: var(--accent-ink); }
+  .rr-fit-eyebrow.bad { color: var(--danger); }
+  .rr-recall-card { margin-top: 12px; }
+  .rr-suggest { margin-top: 16px; }
+
+  .rr-footer {
+    margin-top: 40px; display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    border-top: 1px solid var(--border); padding-top: 18px;
+  }
+
+  /* utility */
+  .row { display: flex; gap: 8px; align-items: center; }
+  .col { display: flex; flex-direction: column; }
+  .grow { flex: 1; }
+  .muted { color: var(--text-2); }
+  .small { font-size: 12px; }
+  .mono { font-family: var(--font-mono); }
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+  .kbd {
+    display: inline-block; font-family: var(--font-mono);
+    font-size: 11px; padding: 1px 5px;
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    color: var(--text-2);
+    background: var(--surface);
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 5px; border: 2px solid var(--bg-elev); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+  /* ---- Explore view (explore.html — inside the shell's .workflow-body) ----
+     Implements the v3 explore mockup: plain-language summary, prose-first
+     column cards with direct-labelled bars, and a gated Technical view.
+     Everything is mapped onto the v3 design tokens so it follows the
+     theme + accent tweaks (no hard-coded palette). ------------------------- */
+
+  /* loading / error / out-of-file target message */
+  .explore-note {
+    font-size: 12.5px;
+    color: var(--text-2);
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 10px;
+  }
+
+  .xp-root { color: var(--text-2); }
+  .xp-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px; letter-spacing: .12em;
+    color: var(--text-3); text-transform: uppercase;
+    margin: 18px 0 10px;
+  }
+  .xp-h1 {
+    font-family: var(--font-serif);
+    font-size: 28px; font-weight: 600;
+    color: var(--text); margin: 0 0 6px;
+    line-height: 1.25;
+  }
+  .xp-h1 code {
+    font-family: var(--font-mono);
+    font-size: 21px; color: var(--accent-ink);
+  }
+  .xp-sub { color: var(--text-3); font-size: 14px; margin: 0 0 24px; }
+
+  /* (1) dataset summary block — facts */
+  .xp-summary {
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent-ink) 22%, var(--accent-soft));
+    border-radius: var(--radius-lg);
+    padding: 18px 20px; margin-bottom: 26px;
+  }
+  .xp-summary-title {
+    font-family: var(--font-mono);
+    font-size: 12.5px; color: var(--accent-ink);
+    margin-bottom: 8px;
+  }
+  .xp-summary p { font-size: 13.5px; color: var(--accent-ink); margin: 0 0 3px; }
+  .xp-summary-ok { font-weight: 600; margin-top: 8px !important; }
+
+  .xp-section-label {
+    font-family: var(--font-mono);
+    font-size: 11px; letter-spacing: .1em;
+    color: var(--text-3); text-transform: uppercase;
+    margin: 4px 0 12px;
+  }
+
+  /* prose-first column card */
+  .xp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px; margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .xp-card-hd {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .xp-col-name {
+    font-family: var(--font-mono);
+    font-size: 14.5px; font-weight: 600;
+    color: var(--text);
+  }
+  .xp-chip {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 10px; border-radius: 999px;
+    border: 1px solid; white-space: nowrap;
+  }
+  .xp-chip.num {
+    color: var(--text-2);
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+  }
+  .xp-chip.cat {
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent-ink) 22%, var(--accent-soft));
+  }
+  .xp-chip.id {
+    color: var(--text-3);
+    background: var(--surface-2);
+    border-color: var(--border);
+  }
+  .xp-chip.yn {
+    color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 14%, var(--surface));
+    border-color: color-mix(in srgb, var(--warn) 32%, var(--surface));
+  }
+  .xp-chip.target {
+    color: #fbf9f4; background: var(--accent);
+    border-color: transparent;
+  }
+  .xp-chip.flag {
+    color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 14%, var(--surface));
+    border-color: color-mix(in srgb, var(--warn) 38%, var(--surface));
+  }
+
+  /* a card the system wants the user to actually look at */
+  .xp-card.flagged {
+    border-color: color-mix(in srgb, var(--warn) 45%, var(--border));
+    border-left: 3px solid var(--warn);
+    padding-left: 18px;
+    box-shadow: var(--shadow-md);
+  }
+  .xp-finding {
+    font-size: 14.5px; color: var(--text);
+    margin-bottom: 14px;
+  }
+  .xp-finding strong { font-weight: 600; }
+  .xp-accent { color: var(--warn); font-weight: 600; }
+  .xp-idnote {
+    font-size: 13px; color: var(--text-3);
+    font-style: italic; margin: 0;
+  }
+
+  /* direct-labelled bars, no axis */
+  .xp-bars { display: grid; gap: 6px; margin-bottom: 4px; }
+  .xp-bar-row {
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    align-items: center; gap: 10px;
+    font-size: 13px;
+  }
+  .xp-bar-lab {
+    font-family: var(--font-mono);
+    font-size: 11.5px; color: var(--text-3);
+    text-align: right;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .xp-bar-track {
+    height: 14px; background: var(--surface-2);
+    border-radius: 4px; overflow: hidden;
+  }
+  .xp-bar-fill {
+    height: 100%; background: var(--accent);
+    border-radius: 4px;
+    transition: width .35s ease;
+  }
+  .xp-bar-val {
+    font-family: var(--font-mono);
+    font-size: 11.5px; color: var(--text-2);
+    min-width: 42px; text-align: right;
+  }
+
+  /* Technical view (its own Explore tab) */
+  .xp-tech {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elev);
+  }
+  .xp-tech-tab { margin-top: 16px; }
+  .xp-tech-lead { margin: 0; padding: 15px 18px 12px; }
+  .xp-hint { font-weight: 400; color: var(--text-3); font-size: 12.5px; }
+  .xp-tech-head { display: flex; align-items: center; gap: 7px; }
+  .xp-tech-head h3 { margin-bottom: 10px; }
+  .xp-tech-body {
+    padding: 6px 20px 22px;
+    border-top: 1px solid var(--border);
+  }
+  .xp-tech-body h3 {
+    font-family: var(--font-serif);
+    font-size: 14px; font-weight: 600;
+    color: var(--text);
+    margin: 20px 0 10px;
+  }
+  .xp-tech-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 13px; margin-bottom: 8px;
+  }
+  .xp-tech-table th, .xp-tech-table td {
+    text-align: left; padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .xp-tech-table th {
+    font-family: var(--font-mono);
+    font-size: 10.5px; letter-spacing: .04em;
+    color: var(--text-3); text-transform: uppercase;
+    font-weight: 600;
+  }
+  .xp-tech-table td { color: var(--text-2); }
+  .xp-tech-table th.xp-col-num,
+  .xp-tech-table td.xp-col-num {
+    text-align: right;
+  }
+  .xp-tech-table td code {
+    font-family: var(--font-mono);
+    font-size: 12px; color: var(--text);
+  }
+
+  /* box-plot glyph (gated only) */
+  .xp-box-wrap { margin: 12px 0 4px; }
+  .xp-box-name { font-size: 11.5px; color: var(--text-2); margin-bottom: 2px; }
+  .xp-box {
+    position: relative; height: 30px;
+    margin: 2px 0 6px;
+  }
+  .xp-box-axis {
+    position: absolute; top: 50%; left: 0; right: 0;
+    height: 2px; background: var(--border-strong);
+  }
+  .xp-box-whisk {
+    position: absolute; top: 50%;
+    width: 2px; height: 13px;
+    background: var(--text-3);
+    transform: translateY(-50%);
+  }
+  .xp-box-iqr {
+    position: absolute; top: 50%;
+    height: 17px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    transform: translateY(-50%);
+  }
+  .xp-box-med {
+    position: absolute; top: 50%;
+    width: 2px; height: 17px;
+    background: var(--accent-ink);
+    transform: translateY(-50%);
+  }
+  .xp-box-out {
+    position: absolute; top: 50%;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--warn);
+    transform: translate(-50%, -50%);
+  }
+
+  /* correlation heatmap (gated only) */
+  .xp-heat { border-collapse: collapse; font-size: 11px; font-family: var(--font-mono); }
+  .xp-heat th, .xp-heat td {
+    border: 1px solid var(--surface);
+    padding: 0; text-align: center;
+  }
+  .xp-heat th {
+    background: none; color: var(--text-3);
+    padding: 4px 6px; text-transform: none;
+    letter-spacing: 0; font-weight: 500;
+  }
+  .xp-heat td {
+    width: 54px; height: 32px;
+    font-size: 11px;
+  }
+
+  /* ---- Explore v2 — tabs, Overview tiles & ranked lists, Data Preview ---- */
+
+  /* Pill-style tab strip beneath the H1 sub-copy (spec §2.2). */
+  .xp-tabs {
+    display: flex; gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin: 4px 0 22px;
+    padding-bottom: 0;
+  }
+  .xp-tab {
+    appearance: none; cursor: pointer;
+    font: inherit; font-size: 13.5px; font-weight: 600;
+    color: var(--text-3);
+    background: transparent;
+    border: none;
+    padding: 10px 16px 11px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    transition: color .15s ease, border-color .15s ease;
+  }
+  .xp-tab:hover { color: var(--text-2); }
+  .xp-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  .xp-tab.active {
+    color: var(--accent-ink);
+    border-bottom-color: var(--accent);
+  }
+  .xp-tabpanel { animation: xp-fade .18s ease; }
+  @keyframes xp-fade {
+    from { opacity: 0; transform: translateY(2px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Overview block — generic */
+  .xp-ov-block { margin: 0 0 28px; }
+  .xp-ov-h2 {
+    font-family: var(--font-serif);
+    font-size: 17px; font-weight: 600;
+    color: var(--text);
+    margin: 0 0 8px;
+  }
+  .xp-ov-narr {
+    font-size: 13.5px; color: var(--text-2);
+    margin: 0 0 12px; line-height: 1.55;
+  }
+  .xp-ov-narr code {
+    font-family: var(--font-mono); font-size: 12.5px;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    padding: 1px 5px; border-radius: 4px;
+  }
+  .xp-ov-empty {
+    font-size: 13px; color: var(--text-2);
+    background: color-mix(in srgb, var(--accent-ink) 6%, var(--surface));
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 13px; margin: 0;
+  }
+
+  /* Cross-file / no-target banner (spec §7) */
+  .xp-banner {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent-ink) 22%, var(--accent-soft));
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    margin: 0 0 22px;
+  }
+  .xp-banner-icon {
+    font-size: 18px; color: var(--accent-ink);
+    line-height: 1; padding-top: 1px;
+  }
+  .xp-banner-title {
+    font-size: 14px; font-weight: 600;
+    color: var(--accent-ink); margin-bottom: 3px;
+  }
+  .xp-banner-title code {
+    font-family: var(--font-mono); font-size: 12.5px;
+    background: var(--surface);
+    padding: 1px 6px; border-radius: 4px;
+  }
+  .xp-banner-body {
+    font-size: 13px; color: var(--accent-ink);
+    opacity: .88; line-height: 1.5;
+  }
+
+  /* Class Distribution promoted block */
+  .xp-ov-class {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .xp-ov-class .xp-ov-narr { color: var(--text); }
+
+  /* Stat tiles row (spec §3.2) */
+  .xp-ov-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin: 0 0 28px;
+  }
+  .xp-tile {
+    position: relative;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 14px 12px;
+    transform-origin: center;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .xp-tile:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .xp-tile:hover {
+    transform: scale(1.04);
+    box-shadow: var(--shadow-md);
+    border-color: var(--border-strong);
+    z-index: 1;
+  }
+  .xp-tile-warn {
+    border-color: color-mix(in srgb, var(--warn) 35%, var(--border));
+    background: color-mix(in srgb, var(--warn) 6%, var(--surface));
+  }
+  .xp-tile-warn:hover {
+    border-color: color-mix(in srgb, var(--warn) 55%, var(--border));
+  }
+  .xp-tile-icon {
+    position: absolute; top: 11px; right: 12px;
+    font-size: 13px; color: var(--text-3);
+  }
+  .xp-tile-warn .xp-tile-icon { color: var(--warn); }
+  .xp-tile-ok .xp-tile-icon { color: var(--accent); }
+  .xp-tile-big {
+    font-family: var(--font-mono);
+    font-size: 16px; font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .xp-tile-warn .xp-tile-big { color: var(--warn); }
+  .xp-tile-small {
+    font-size: 11.5px; color: var(--text-3);
+    line-height: 1.45;
+  }
+
+  /* Columns-in-this-file grid (Overview tab) */
+  .xp-col-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+  }
+  .xp-col-tile {
+    appearance: none; font: inherit;
+    cursor: pointer; text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 13px 11px;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .xp-col-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+  .xp-col-tile:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .xp-col-tile-name {
+    font-family: var(--font-mono);
+    font-size: 13px; font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .xp-col-tile-row {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    align-items: center;
+  }
+  .xp-col-tile-row .xp-chip {
+    font-size: 10.5px;
+    padding: 2px 8px;
+  }
+
+  /* Column-card wrapper inside the modal — strips the card's own
+     border/shadow so the modal doesn't show a card-in-a-card.        */
+  .xp-modal-cardwrap .xp-card {
+    border: none;
+    box-shadow: none;
+    padding: 4px 0 0;
+    margin: 0;
+    background: transparent;
+  }
+  .xp-modal-cardwrap .xp-card.flagged {
+    border: none;
+    border-left: none;
+    padding-left: 0;
+    box-shadow: none;
+  }
+  /* Hide the redundant column-name header AND the data-quality flag chips inside the
+     modal — the modal already shows the column name (and the type badge) in its header
+     row, and the missing / outliers / rare-value flags read as noise here. The
+     `prediction target` chip (.xp-chip.target) stays: it marks the column being predicted. */
+  .xp-modal-cardwrap .xp-card .xp-card-hd .xp-col-name,
+  .xp-modal-cardwrap .xp-card .xp-card-hd .xp-chip.cat,
+  .xp-modal-cardwrap .xp-card .xp-card-hd .xp-chip.num,
+  .xp-modal-cardwrap .xp-card .xp-card-hd .xp-chip.yn,
+  .xp-modal-cardwrap .xp-card .xp-card-hd .xp-chip.id,
+  .xp-modal-cardwrap .xp-card .xp-card-hd .xp-chip.miss,
+  .xp-modal-cardwrap .xp-card .xp-card-hd .xp-chip.outl,
+  .xp-modal-cardwrap .xp-card .xp-card-hd .xp-chip.flag {
+    display: none;
+  }
+  /* The header row now only ever carries STATUS chips inside the modal (name +
+     type chip are hidden above). When there are none it collapses to a zero-height
+     flex box whose 8px bottom margin would leave a phantom gap before the finding,
+     so drop the margin; the finding block provides its own spacing. When status
+     chips are present they sit flush above the finding, which reads fine. */
+  .xp-modal-cardwrap .xp-card .xp-card-hd { margin-bottom: 0; }
+
+  /* Rollup row ("N more…") in a categorical distribution — the summed tail of
+     low-frequency values. Muted + italic so it reads as an aggregate, not a
+     real category. */
+  .xp-bar-row--more .xp-bar-lab {
+    font-style: italic;
+    color: var(--text-3);
+  }
+
+  /* Ranked bar lists (Missing-by-Attribute, Outliers-by-Attribute) */
+  .xp-rank-list { display: grid; gap: 4px; }
+  .xp-rank-row {
+    display: grid;
+    grid-template-columns: 160px 1fr auto;
+    align-items: center; gap: 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    padding: 6px 8px;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .xp-rank-row:hover {
+    background: var(--surface-2);
+    border-color: var(--border);
+  }
+  .xp-rank-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .xp-rank-name {
+    font-size: 12.5px; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .xp-rank-val {
+    font-family: var(--font-mono);
+    font-size: 11.5px; color: var(--text-2);
+    min-width: 90px; text-align: right;
+  }
+  .xp-bar-fill-warn { background: var(--warn); }
+
+  /* Per-card missing / outlier chips on Visualization cards (spec §5) */
+  .xp-chip.miss {
+    color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 14%, var(--surface));
+    border-color: color-mix(in srgb, var(--warn) 32%, var(--surface));
+  }
+  .xp-chip.outl {
+    color: #c2410c;
+    background: color-mix(in srgb, #f97316 16%, var(--surface));
+    border-color: color-mix(in srgb, #f97316 36%, var(--surface));
+  }
+
+  /* Cross-tab linked-highlight flash */
+  .xp-card-flash {
+    animation: xp-flash 1.2s ease;
+  }
+  @keyframes xp-flash {
+    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+    35%  { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent); }
+    100% { box-shadow: var(--shadow-sm); }
+  }
+
+  /* Data Preview tab */
+  .xp-prev-root { color: var(--text-2); }
+  .xp-prev-toolbar {
+    display: flex; align-items: center; gap: 14px;
+    flex-wrap: wrap;
+    margin: 0 0 14px;
+  }
+  .xp-prev-toolbar.bottom {
+    justify-content: space-between;
+    margin: 22px 0 4px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+  .xp-prev-toolbar.bottom .xp-prev-toolbar-hint { flex: 1; min-width: 220px; }
+
+  /* ---- "What the system will do" tab ---- */
+  .xp-wsd-root { color: var(--text-2); }
+  .xp-wsd-intro {
+    font-size: 14px; color: var(--text);
+    line-height: 1.6;
+    margin: 0 0 18px;
+  }
+  .xp-wsd-intro strong { font-weight: 600; color: var(--text); }
+
+  .xp-wsd-banner {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    margin: 0 0 18px;
+  }
+  .xp-wsd-banner-icon {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .xp-wsd-banner-title {
+    font-size: 14px; font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .xp-wsd-banner-body {
+    font-size: 12.5px; color: var(--text-3);
+  }
+  .xp-wsd-banner-body code {
+    font-family: var(--font-mono); font-size: 11.5px;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    padding: 1px 6px; border-radius: 4px;
+  }
+
+  .xp-wsd-steps {
+    list-style: none;
+    padding: 0; margin: 0 0 14px;
+    display: grid; gap: 12px;
+  }
+  .xp-wsd-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    transition: opacity .15s ease, box-shadow .15s ease;
+  }
+  .xp-wsd-step.dragging {
+    opacity: .4;
+    box-shadow: var(--shadow-md);
+  }
+  .xp-wsd-step.drop-before::before,
+  .xp-wsd-step.drop-after::after {
+    content: "";
+    position: absolute;
+    left: 6px; right: 6px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+    pointer-events: none;
+  }
+  .xp-wsd-step.drop-before::before { top: -7px; }
+  .xp-wsd-step.drop-after::after   { bottom: -7px; }
+  .xp-wsd-step-num {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 6px;
+    padding-top: 2px;
+  }
+  .xp-wsd-step-circle {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    color: var(--text-2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12.5px; font-weight: 600;
+    cursor: grab;
+    user-select: none;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .xp-wsd-step-circle:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-ink);
+    color: var(--accent-ink);
+  }
+  .xp-wsd-step-circle:active { cursor: grabbing; }
+  .xp-wsd-step.dragging .xp-wsd-step-circle { cursor: grabbing; }
+  .xp-wsd-step-arrows {
+    display: flex; flex-direction: column;
+    gap: 2px;
+  }
+  .xp-wsd-arrow {
+    appearance: none;
+    background: transparent; border: none;
+    color: var(--text-3);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 4px;
+    line-height: 1;
+    transition: color .12s ease;
+  }
+  .xp-wsd-arrow:hover:not(:disabled) { color: var(--accent-ink); }
+  .xp-wsd-arrow:disabled { opacity: .25; cursor: default; }
+
+  .xp-wsd-step-body { min-width: 0; }
+  .xp-wsd-step-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .xp-wsd-step-kind {
+    font-size: 10.5px; letter-spacing: .12em;
+    color: var(--text-3);
+    text-transform: uppercase; font-weight: 600;
+  }
+  .xp-wsd-step-del {
+    appearance: none;
+    background: transparent; border: none;
+    color: var(--text-3);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: color .12s ease, background .12s ease;
+  }
+  .xp-wsd-step-del:hover {
+    color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+  }
+  .xp-wsd-step-title {
+    font-family: var(--font-serif);
+    font-size: 16px; font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .xp-wsd-step-blurb {
+    font-size: 13px; color: var(--text-2);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .xp-wsd-step-hint {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.5px; line-height: 1.5;
+    color: var(--accent-ink);
+    margin-bottom: 12px;
+  }
+  .xp-wsd-step-hint-icon {
+    font-size: 12px;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+  .xp-wsd-step-empty {
+    font-size: 12.5px; color: var(--text-3);
+    font-style: italic;
+  }
+
+  .xp-wsd-field { margin-bottom: 10px; }
+  .xp-wsd-field:last-child { margin-bottom: 0; }
+  .xp-wsd-field-label {
+    font-size: 10.5px; letter-spacing: .1em;
+    color: var(--text-3);
+    text-transform: uppercase; font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .xp-wsd-field-input {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 8px 36px 8px 10px;
+    min-height: 38px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .xp-wsd-field-input.chips {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    align-items: center;
+  }
+  .xp-wsd-field-input.select {
+    display: flex; align-items: center;
+  }
+  .xp-wsd-field-caret {
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-3);
+    font-size: 12px;
+    pointer-events: none;
+  }
+  .xp-wsd-chip {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border-radius: 4px;
+    padding: 3px 4px 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .xp-wsd-chip code {
+    font-family: inherit; font-size: inherit; color: inherit;
+    background: transparent;
+    padding: 0;
+  }
+  .xp-wsd-chip-x {
+    appearance: none;
+    background: transparent; border: none;
+    color: var(--accent-ink);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    padding: 0 4px;
+    opacity: .65;
+    transition: opacity .12s ease;
+  }
+  .xp-wsd-chip-x:hover { opacity: 1; }
+
+  .xp-wsd-addstep {
+    appearance: none;
+    width: 100%;
+    background: transparent;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    font: inherit; font-size: 13px;
+    color: var(--text-3);
+    cursor: pointer;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .xp-wsd-addstep:hover {
+    color: var(--accent-ink);
+    border-color: var(--accent-ink);
+    background: color-mix(in srgb, var(--accent-soft) 50%, transparent);
+  }
+
+  .xp-wsd-actions {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px; flex-wrap: wrap;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+  .xp-wsd-reset {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: var(--text-3);
+    cursor: pointer;
+    font: inherit; font-size: 13px;
+    padding: 6px 0;
+    transition: color .15s ease;
+  }
+  .xp-wsd-reset:hover { color: var(--text); }
+  .xp-wsd-continue { padding: 10px 18px; }
+
+  /* Preprocessing Configuration form (modal) */
+  .xp-cfg-title {
+    font-family: var(--font-serif);
+    font-size: 22px; font-weight: 600;
+    color: var(--text);
+    margin: 0 0 4px;
+    line-height: 1.25;
+  }
+  .xp-cfg-sub {
+    font-size: 13.5px; color: var(--text-3);
+    margin: 0 0 18px;
+    line-height: 1.5;
+  }
+  .xp-cfg-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .xp-cfg-field { min-width: 0; }
+  .xp-cfg-label {
+    display: block;
+    font-size: 13px; font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .xp-cfg-select-wrap {
+    position: relative;
+  }
+  .xp-cfg-select-wrap::after {
+    content: "⌄";
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-60%);
+    color: var(--text-3);
+    pointer-events: none;
+    font-size: 14px;
+  }
+  .xp-cfg-select {
+    appearance: none;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 9px 32px 9px 12px;
+    font: inherit; font-size: 13.5px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color .15s ease;
+  }
+  .xp-cfg-select:hover { border-color: var(--accent-ink); }
+  .xp-cfg-select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent-ink);
+  }
+  .xp-cfg-desc {
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px; color: var(--text-2);
+    margin-bottom: 16px;
+  }
+  .xp-cfg-noparams {
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 13px; color: var(--text-3);
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .xp-cfg-params { margin-bottom: 18px; }
+  .xp-cfg-params-label {
+    font-size: 14px; font-weight: 600;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  .xp-cfg-param { margin-bottom: 14px; }
+  .xp-cfg-param:last-child { margin-bottom: 0; }
+  .xp-cfg-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font: inherit; font-size: 13.5px;
+    color: var(--text);
+    font-family: var(--font-mono);
+    transition: border-color .15s ease;
+  }
+  .xp-cfg-input:hover { border-color: var(--accent-ink); }
+  .xp-cfg-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent-ink);
+  }
+  .xp-cfg-help {
+    font-size: 12px; color: var(--text-3);
+    margin-top: 6px;
+    line-height: 1.45;
+  }
+  .xp-cfg-examples {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 10px;
+  }
+  .xp-cfg-examples-title {
+    font-size: 12.5px; font-weight: 600;
+    color: var(--accent-ink);
+    margin-bottom: 4px;
+  }
+  .xp-cfg-examples-list {
+    list-style: none;
+    padding: 0; margin: 0;
+    display: grid; gap: 3px;
+  }
+  .xp-cfg-examples-list li {
+    font-size: 12.5px; color: var(--accent-ink);
+    line-height: 1.5;
+  }
+  .xp-cfg-examples-list li::before {
+    content: "• ";
+    color: var(--accent-ink);
+    margin-right: 2px;
+  }
+  .xp-cfg-examples-list code {
+    font-family: var(--font-mono); font-size: 12px;
+    background: color-mix(in srgb, var(--accent-ink) 12%, transparent);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .xp-cfg-check {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 13.5px; color: var(--text);
+    cursor: pointer;
+    padding: 6px 0;
+  }
+  .xp-cfg-check input[type="checkbox"] {
+    margin-top: 2px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  /* Nested inline in the label's wrapper span, so it needs an explicit block to stop it
+     running on from the label text — and to separate a row's two help spans
+     (description + "Why: …") from each other. */
+  .xp-cfg-check-help {
+    display: block;
+    color: var(--text-3); font-size: 12.5px;
+    line-height: 1.45;
+    margin-top: 2px;
+  }
+  /* Sits directly under its own radio in .xp-cfg-check, indented past the control so the
+     fields line up with the radio's LABEL text — the offset is the radio's default width
+     (~13px) plus that row's 8px gap. */
+  .setup-eval-params {
+    display: flex; flex-wrap: wrap; gap: 12px;
+    margin: 10px 0 4px 21px;
+  }
+  .setup-eval-field {
+    display: flex; flex-direction: column; gap: 4px;
+    flex: 1 1 140px;
+  }
+  .setup-eval-label { font-size: 12.5px; color: var(--text-3); font-weight: 600; }
+  /* Metric editor (MetricModal) section headers above the primary/secondary lists. */
+  .setup-metric-group-label {
+    font-size: 12.5px; color: var(--text-3); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.03em;
+    margin: 0 0 6px;
+  }
+  .setup-eval-input {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 13.5px; color: var(--text);
+    width: 100%;
+  }
+  .setup-eval-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+  .setup-eval-error { color: var(--danger); font-size: 12px; }
+  .xp-cfg-add {
+    width: 100%;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+
+  /* ---- Setup model editor: preset cards + custom browser ---- */
+  .model-preset-list { display: grid; gap: 10px; }
+  .model-preset-card {
+    display: block;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    background: var(--surface);
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .model-preset-card:hover { border-color: var(--accent-ink); }
+  .model-preset-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .model-preset-card input[type="radio"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+    margin-right: 8px;
+  }
+  .model-preset-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  }
+  .model-preset-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .model-preset-count { color: var(--text-3); font-size: 12.5px; white-space: nowrap; }
+  .model-preset-desc { color: var(--text-2); font-size: 13px; margin: 4px 0 8px 22px; }
+  .model-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-left: 22px; }
+  .model-chip {
+    display: inline-flex; align-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--text-2);
+    font-size: 12px; font-weight: 600;
+    padding: 3px 9px;
+  }
+  .model-preset-card.selected .model-chip {
+    background: var(--surface);
+    border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+
+  .model-custom-browser {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 14px;
+    align-items: start;
+    margin-top: 12px;
+    padding: 14px;
+    border: 1px solid var(--accent-ink);
+    border-radius: 12px;
+    background: var(--accent-soft);
+  }
+  @media (max-width: 700px) {
+    .model-custom-browser { grid-template-columns: 1fr; }
+  }
+  .model-custom-search {
+    width: 100%;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0 11px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    margin-bottom: 10px;
+  }
+  .model-family-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .model-family-chip {
+    display: inline-flex; align-items: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    font-size: 12.5px; font-weight: 600;
+    cursor: pointer;
+  }
+  .model-family-chip.active { background: var(--accent); color: #fbf9f4; border-color: var(--accent); }
+  .model-custom-list {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 4px 12px;
+  }
+  .model-custom-sidebar {
+    position: sticky;
+    top: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    padding: 12px;
+  }
+  .model-custom-sidebar h4 { font-size: 13px; margin: 0 0 8px; }
+  .model-custom-sidebar-list { display: grid; gap: 6px; }
+  .model-custom-sidebar-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 12.5px; font-weight: 600;
+    background: var(--bg-elev);
+  }
+  .model-custom-sidebar-item.locked { color: var(--text-3); }
+
+  /* Step card — read-only "value" field renderer */
+  .xp-wsd-field-input.value {
+    display: flex; align-items: center;
+    color: var(--text-2);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+
+  /* Editable chip box on step cards */
+  .xp-wsd-field-input.chips.editable {
+    min-height: 36px;
+    align-items: center;
+    padding: 6px 8px;
+  }
+  .xp-wsd-field-input.chips.editable.empty {
+    color: var(--text-3);
+  }
+  .xp-wsd-chips-placeholder {
+    font-size: 12px; color: var(--text-3);
+    font-style: italic;
+    padding: 2px 4px;
+  }
+  .xp-wsd-add-wrap {
+    margin-top: 6px;
+    position: relative;
+  }
+  .xp-wsd-add-select {
+    appearance: none;
+    width: 100%;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: 6px;
+    padding: 6px 30px 6px 10px;
+    font: inherit; font-size: 12.5px;
+    color: var(--text-3);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    transition: border-color .15s ease, color .15s ease, background .15s ease;
+  }
+  .xp-wsd-add-select:hover:not(:disabled) {
+    color: var(--accent-ink);
+    border-color: var(--accent-ink);
+    background: color-mix(in srgb, var(--accent-soft) 30%, transparent);
+  }
+  .xp-wsd-add-select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .xp-wsd-add-select:disabled {
+    color: var(--text-3);
+    cursor: not-allowed;
+    opacity: .7;
+  }
+  .xp-wsd-add-wrap::after {
+    content: "+";
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-3);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  /* Editable select on step cards */
+  .xp-wsd-field-input.select.editable {
+    padding: 0;
+    background: transparent;
+    border: none;
+  }
+  .xp-wsd-edit-select {
+    appearance: none;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 8px 30px 8px 10px;
+    font: inherit; font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color .15s ease;
+  }
+  .xp-wsd-edit-select:hover { border-color: var(--accent-ink); }
+  .xp-wsd-edit-select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent-ink);
+  }
+  .xp-wsd-field-input.select.editable {
+    position: relative;
+  }
+  .xp-wsd-field-input.select.editable::after {
+    content: "⌄";
+    position: absolute; right: 12px; top: 50%;
+    transform: translateY(-60%);
+    color: var(--text-3);
+    pointer-events: none;
+    font-size: 14px;
+  }
+
+  /* Editable text input on step cards */
+  .xp-wsd-edit-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font: inherit; font-size: 13px;
+    font-family: var(--font-mono);
+    color: var(--text);
+    transition: border-color .15s ease;
+  }
+  .xp-wsd-edit-input:hover { border-color: var(--accent-ink); }
+  .xp-wsd-edit-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent-ink);
+  }
+
+  /* Editable checkbox on step cards */
+  .xp-wsd-edit-check {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text);
+    cursor: pointer;
+    padding: 4px 0;
+  }
+  .xp-wsd-edit-check input[type="checkbox"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  /* Columns multi-select chip input (Preprocessing Configuration) */
+  .xp-cfg-chipbox {
+    min-height: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 6px 8px;
+    display: flex; flex-wrap: wrap; gap: 6px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .xp-cfg-chipbox.empty { color: var(--text-3); }
+  .xp-cfg-chipbox-placeholder {
+    font-size: 12.5px; color: var(--text-3);
+    font-style: italic;
+    padding: 2px 4px;
+  }
+  .xp-cfg-attr-chip {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border-radius: 4px;
+    padding: 3px 4px 3px 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .xp-cfg-attr-chip code {
+    font-family: inherit; font-size: inherit; color: inherit;
+    background: transparent;
+    padding: 0;
+  }
+  .xp-cfg-attr-chip-x {
+    appearance: none;
+    background: transparent; border: none;
+    color: var(--accent-ink);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0 4px;
+    opacity: .65;
+    transition: opacity .12s ease;
+  }
+  .xp-cfg-attr-chip-x:hover { opacity: 1; }
+  .xp-cfg-add-wrap select:disabled {
+    color: var(--text-3);
+    cursor: not-allowed;
+    border-style: dashed;
+  }
+
+  .xp-prev-viewbtn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent);
+    color: #fbf9f4;
+    border-color: var(--accent);
+    font-weight: 600;
+    padding: 8px 14px;
+  }
+  .xp-prev-viewbtn:hover {
+    background: color-mix(in srgb, var(--accent-ink) 12%, var(--accent));
+    border-color: color-mix(in srgb, var(--accent-ink) 12%, var(--accent));
+  }
+  .xp-prev-viewbtn-arrow {
+    transition: transform .15s ease;
+  }
+  .xp-prev-viewbtn:hover .xp-prev-viewbtn-arrow {
+    transform: translateX(2px);
+  }
+  .xp-prev-toolbar-hint {
+    font-size: 12.5px;
+    color: var(--text-3);
+    line-height: 1.45;
+  }
+  .xp-prev-toolbar-hint code {
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    padding: 1px 5px; border-radius: 4px;
+  }
+  .xp-prev-legend {
+    font-size: 12.5px; color: var(--text-3);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 0 0 20px;
+  }
+  .xp-prev-legend code {
+    font-family: var(--font-mono); font-size: 12px;
+    color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 14%, var(--surface));
+    border-radius: 3px;
+    padding: 0 5px; margin-right: 2px;
+  }
+  .xp-prev-block { margin: 0 0 26px; }
+  .xp-prev-tablewrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+  }
+  .xp-prev-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .xp-prev-table th, .xp-prev-table td {
+    text-align: left;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .xp-prev-table tr:last-child td { border-bottom: none; }
+  .xp-prev-table th {
+    font-family: var(--font-mono);
+    font-size: 10.5px; letter-spacing: .04em;
+    color: var(--text-3); text-transform: uppercase;
+    font-weight: 600;
+    background: var(--bg-elev);
+    position: sticky; top: 0;
+  }
+  .xp-prev-table th.highlight {
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+  }
+  .xp-prev-table td {
+    font-family: var(--font-mono);
+    color: var(--text-2);
+  }
+  .xp-prev-rowhd {
+    color: var(--text-3) !important;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-align: right !important;
+    padding-right: 12px !important;
+    width: 38px;
+  }
+  .xp-prev-table th.xp-col-num,
+  .xp-prev-table td.xp-col-num {
+    text-align: right;
+  }
+  td.xp-cell-miss {
+    color: var(--warn) !important;
+    background: color-mix(in srgb, var(--warn) 8%, var(--surface));
+    text-align: center;
+  }
+  td.xp-cell-outl {
+    background: color-mix(in srgb, #f97316 14%, var(--surface));
+    color: #9a3412 !important;
+    font-weight: 600;
+  }
+  td.xp-cell-miss.xp-cell-outl {
+    background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  }
+
+  /* ---- Tile modal ------------------------------------------------- */
+  .xp-modal-backdrop {
+    position: fixed; inset: 0;
+    background: color-mix(in srgb, #000 38%, transparent);
+    backdrop-filter: blur(2px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    z-index: 100;
+    animation: xp-mb-fade .16s ease;
+  }
+  @keyframes xp-mb-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .xp-modal {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 18px 50px color-mix(in srgb, #000 25%, transparent);
+    width: 100%; max-width: 560px;
+    max-height: 85vh; overflow-y: auto;
+    padding: 28px 30px 24px;
+    animation: xp-mp-rise .2s ease;
+  }
+  /* Content-heavy modals (e.g. Column) that read cramped at the default 560px. */
+  .xp-modal--wide {
+    max-width: min(85vw, 780px);
+  }
+  /* The Domain column modal carries a full-width distribution chart; the extra width is
+     what makes its bars readable, so it goes wider still than `--wide`. It also runs long
+     (chart + type controls + notes), so it gets more vertical room than the shared 85vh —
+     the backdrop's 24px padding keeps a visible margin at 92vh, so it still reads as a
+     modal rather than a full page. */
+  .xp-modal--xwide {
+    max-width: min(92vw, 960px);
+    max-height: 92vh;
+  }
+  /* Framed layout (ExploreModal `title`/`footer`): a pinned header bar and action bar with
+     only the middle scrolling, matching the /setup editor modals. The base .xp-modal puts
+     the padding and the scroll on the panel itself, which would scroll the header away —
+     so both move to .xp-modal-scroll here. The bars themselves reuse the shared
+     .modal-header / .modal-footer rules above; only this layout is new. */
+  .xp-modal--framed {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+  .xp-modal--framed .xp-modal-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 22px 30px 24px;
+  }
+  /* Setup's .modal-footer right-aligns via a leading note element; this modal has none, so
+     the buttons are pushed right explicitly. */
+  .xp-modal--framed .modal-footer { justify-content: flex-end; }
+  @keyframes xp-mp-rise {
+    from { opacity: 0; transform: translateY(8px) scale(.98); }
+    to   { opacity: 1; transform: translateY(0)   scale(1); }
+  }
+  /* Docked state — a follow-up pill was clicked, so the modal moves out of the assistant's way
+     and its backdrop clears off the assistant pane (left column) while still dimming the main
+     pane. The modal left-aligns to the main-panel edge (flex-start) so it sits right next to the
+     assistant — clear of it, but near enough to see both at once. The `left` offsets mirror the
+     .app-shell grid columns (520px / 440px @ ≤1280px); keep them in sync with that grid. Base
+     .xp-modal-backdrop keeps inset:0, so only `left` moves — top/right/bottom stay pinned. */
+  .xp-modal-backdrop--docked {
+    left: 520px;
+    justify-content: flex-start;
+  }
+  @media (max-width: 1280px) {
+    .xp-modal-backdrop--docked { left: 440px; }
+  }
+  .xp-modal--docked { animation: xp-mp-slide-left .2s ease; }
+  @keyframes xp-mp-slide-left {
+    from { opacity: .85; transform: translateX(-16px); }
+    to   { opacity: 1;   transform: translateX(0); }
+  }
+  .xp-modal-close {
+    position: absolute; top: 10px; right: 12px;
+    appearance: none; background: transparent;
+    border: none; cursor: pointer;
+    font-size: 22px; line-height: 1;
+    color: var(--text-3);
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    transition: background .15s ease, color .15s ease;
+  }
+  .xp-modal-close:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .xp-modal-close:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .xp-modal-eyebrow {
+    font-size: 10.5px; letter-spacing: .12em;
+    color: var(--text-3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .xp-modal-title {
+    font-family: var(--font-serif);
+    font-size: 22px; font-weight: 600;
+    color: var(--text);
+    margin: 0 0 14px;
+    line-height: 1.25;
+  }
+  /* Column-modal header row: ● dot + column name + type badge on one line
+     (mirrors the .xp-card-hd layout, but promoted to the modal title). */
+  .xp-modal-head {
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 0 14px;
+  }
+  .xp-modal-head .xp-modal-title { margin: 0; }
+  /* Kind-coloured status dot before the name. Colour is set inline from the
+     column kind so it tracks the badge (sage=category, muted=id, warn=yes/no). */
+  .xp-modal-dot {
+    flex: 0 0 auto;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  /* Thin section rule between modal blocks (header→chart, chart→pills). */
+  .xp-modal-rule {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16px 0;
+  }
+  .xp-modal-body p {
+    font-size: 13.5px; line-height: 1.6;
+    color: var(--text-2);
+    margin: 0 0 12px;
+  }
+  .xp-modal-body p:last-child { margin-bottom: 0; }
+  .xp-modal-description {
+    font-size: 13.5px; line-height: 1.6;
+    color: var(--text-2);
+    margin: 0 0 16px;
+  }
+  /* Provenance-split narrative: grounded (data-backed) vs. theorized (LLM guess). */
+  .xp-modal-source-label {
+    font-size: 10px; letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin-bottom: 4px;
+  }
+  .xp-modal-grounded { margin: 0 0 14px; }
+  .xp-modal-grounded .xp-modal-description { margin: 0; }
+  /* Shimmer placeholder while the narrative is still being generated; occupies roughly
+     the same block as the grounded + theorized pair so the modal doesn't jump. */
+  .xp-modal-narrative-loading { margin: 0 0 16px; }
+  /* Muted callout so the user reads the interpretation as a guess, not a fact. */
+  .xp-modal-theorized {
+    /* Top gap matches .xp-pills-wrap's separation (18px margin + 16px padding) so the AI
+       Interpretation box reads as its own block, not butted against the chart above. */
+    margin: 34px 0 16px;
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border-left: 2px solid var(--accent);
+    border-radius: 6px;
+  }
+  .xp-modal-theorized .xp-modal-source-label { color: var(--accent-ink); }
+  .xp-modal-theorized .xp-modal-description {
+    margin: 0;
+    color: var(--text-3);
+    font-style: italic;
+  }
+  /* Default "Discuss this AI interpretation" pill — sits just below the interpretation it
+     quotes, aligned to the right edge of the block. Reuses .xp-pill; the top margin
+     separates it from the italic description, `margin-left: auto` pushes it right. */
+  .xp-modal-theorized .xp-modal-discuss {
+    display: block;
+    margin-top: 10px;
+    margin-left: auto;
+  }
+  /* Reuse .xp-pill-q for the ✦ diamond, but suppress its trailing hover-arrow (::after) —
+     that arrow reserves horizontal space and reads as an unexplained gap after the label. */
+  .xp-modal-discuss .xp-pill-q::after { content: none; }
+  .xp-modal-footer {
+    margin-top: 14px; padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px; color: var(--text-3);
+    font-style: italic;
+  }
+
+  /* Question pills inside the modal */
+  .xp-pills-wrap {
+    margin-top: 18px; padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .xp-pills-label {
+    font-size: 10.5px; letter-spacing: .12em;
+    color: var(--text-3);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .xp-pills {
+    display: flex; flex-wrap: wrap;
+    gap: 6px;
+  }
+  .xp-pill {
+    appearance: none; cursor: pointer;
+    font: inherit; font-size: 12.5px;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent-ink) 22%, var(--accent-soft));
+    border-radius: 999px;
+    padding: 7px 13px;
+    line-height: 1.3;
+    transition: background .15s ease, border-color .15s ease, transform .12s ease;
+    text-align: left;
+  }
+  .xp-pill:hover {
+    background: color-mix(in srgb, var(--accent-ink) 14%, var(--accent-soft));
+    border-color: color-mix(in srgb, var(--accent-ink) 38%, var(--accent-soft));
+    transform: translateY(-1px);
+  }
+  .xp-pill:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .xp-pill:active {
+    transform: translateY(0);
+    background: var(--accent);
+    color: #fbf9f4;
+    border-color: var(--accent);
+  }
+  .xp-pill-q::before {
+    content: "✦ ";
+    opacity: .7;
+    margin-right: 2px;
+  }
+  .xp-pill-q::after {
+    content: " →";
+    opacity: 0;
+    margin-left: 2px;
+    transition: opacity .15s ease;
+  }
+  .xp-pill:hover .xp-pill-q::after { opacity: .8; }
+
+  /* ── Data Preview filter panel (WEKA-powered query builder) ─────────── */
+  .xp-flt-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 14px 18px;
+    margin-bottom: 18px;
+  }
+  .xp-flt-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .xp-flt-title { font-weight: 600; font-size: 14px; color: var(--text); }
+  .xp-flt-matchlabel { font-size: 13px; color: var(--text-2); }
+  .xp-flt-spacer { flex: 1; }
+  .xp-flt-rule {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .xp-flt-col { width: 180px; flex: none; }
+  .xp-flt-op { width: 170px; flex: none; }
+  .xp-flt-val { width: 160px; flex: none; }
+  .xp-flt-actions {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 12px;
+  }
+  .xp-flt-hint { font-size: 12px; color: var(--text-3); }
+  @media (max-width: 900px) {
+    .xp-flt-rule { flex-wrap: wrap; }
+    .xp-flt-col, .xp-flt-op, .xp-flt-val { width: 100%; }
+  }
+
+  /* ---- Domain stage redesign (summary rail + numbered steps) ---- */
+  .dom-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 18px;
+    align-items: start;
+    margin-top: 18px;
+  }
+  .dom-rail { position: sticky; top: 8px; min-width: 0; }
+  .dom-main { min-width: 0; }
+  @media (max-width: 1180px) {
+    .dom-split { grid-template-columns: minmax(0, 1fr); }
+    .dom-rail { position: static; }
+  }
+
+  /* Domain's "Current setup" rail reuses Setup's .setup-plan/ReviewSidebar shell but
+     tints it accent-soft (Setup's own rail stays neutral) — applied to the shared
+     card via this modifier rather than forking the shell. Compound selector
+     (.setup-plan.dom-rail-card) so it reliably beats the plain .setup-plan rule
+     regardless of source order — same specificity class, but strictly more specific.
+     Color formula matches Setup's own "Main decision" callout (.setup-decision). */
+  .setup-plan.dom-rail-card {
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  }
+  /* The pinned actions footer stays white/neutral even inside the tinted card.
+     Bottom corners rounded to match .setup-plan's own radius — the footer sits flush
+     against the card's bottom edge with no overflow:hidden on the shared shell. */
+  .dom-rail-card .setup-plan-actions {
+    background: var(--surface);
+    border-top-color: var(--border);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .dom-summary-eyebrow {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .1em;
+    color: var(--accent-ink);
+    margin-bottom: 8px;
+  }
+  .dom-summary-title {
+    font-family: var(--font-serif);
+    font-size: 17px; font-weight: 500; line-height: 1.4;
+    letter-spacing: -.005em;
+    color: var(--text);
+    margin: 0 0 14px;
+  }
+  /* Inverse of the column-card name chip (.col-name): the target name reads as a
+     dark-green chip with light-green text, mirroring the light-on-dark treatment the
+     column cards use so the same column is visually linked across both. */
+  .dom-summary-title strong {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--accent-soft);
+    background: var(--accent-ink);
+    padding: 2px 8px; border-radius: 5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .dom-summary-body {
+    font-size: 13.5px; line-height: 1.55;
+    color: var(--accent-ink);
+    margin: 0 0 14px;
+  }
+  .dom-summary-body strong { color: var(--text); }
+  .dom-summary-row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: 8px 0;
+    font-size: 13px;
+    border-top: 1px solid color-mix(in srgb, var(--accent-ink) 16%, transparent);
+    color: var(--accent-ink);
+  }
+  .dom-summary-row .val {
+    font-weight: 600; color: var(--text);
+    text-align: right; overflow-wrap: anywhere;
+  }
+  /* The target-column value gets the same inverse-green chip as the target name in
+     the summary sentence (.dom-summary-title strong), so the same column reads
+     consistently across the rail. */
+  .dom-summary-row .val.mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent-soft);
+    background: var(--accent-ink);
+    padding: 2px 8px; border-radius: 5px;
+    display: inline-block;
+    overflow-wrap: normal; white-space: nowrap;
+  }
+  /* ---- Domain single-page layout (topline + progressive column cards) ---- */
+  .dom-page { display: flex; flex-direction: column; gap: 18px; }
+
+  /* The topline is the CARD; .dom-topline-fields is the row of controls inside it.
+     The predict preview nests in the same card (see .dom-topline-extra) so the framing
+     choice and its consequence read as one panel. */
+  .dom-topline {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+  }
+  .dom-topline-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+  }
+  .dom-topline-field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; min-width: 200px; }
+  .dom-topline-status { margin-left: auto; display: flex; align-items: center; }
+  /* Hairline between the controls and the nested preview. `:empty` matters: the
+     preview renders NOTHING until a task type is picked, and an empty wrapper would
+     otherwise leave a stray rule and dead padding in the card. */
+  .dom-topline-extra {
+    border-top: 1px solid var(--border);
+    padding-top: 14px;
+  }
+  .dom-topline-extra:empty { display: none; }
+
+  /* Predict preview — the live "what this choice means" block, nested in the topline
+     card. Reuses .xp-prev-table for the example rows and .xp-banner for the mismatch
+     notice; only the goal/arrow/cell-tint bits are new. `.dom-preview-inner` carries
+     the layout only: the card chrome belongs to the topline that wraps it. */
+  .dom-preview-inner {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .dom-preview-goal { display: flex; gap: 12px; align-items: flex-start; }
+  .dom-preview-goal > svg { flex-shrink: 0; margin-top: 2px; color: var(--accent); }
+  .dom-preview-goal-text { font-size: 15px; color: var(--text); }
+  .dom-preview-goal-sub { font-size: 13px; color: var(--text-2); margin-top: 5px; }
+  /* The TARGET column name (a `.mono` strong) reads as the SAME chip as the "column
+     to predict" cards (.col-name): light-green surface, dark-green ink — so the same
+     column is visually linked. Scoped to `.mono` so the inline value list (plain
+     <strong>, e.g. "no or yes") stays bold text with no background. */
+  .dom-preview-goal-text strong.mono,
+  .dom-preview-goal-sub code {
+    font-family: var(--font-mono); font-size: .85em;
+    color: var(--accent-ink); background: var(--accent-soft);
+    padding: 2px 8px; border-radius: 5px;
+    font-weight: 600; white-space: nowrap;
+  }
+  /* The whole value list is a clickable affordance opening the "all values" modal.
+     Inline text button: no chrome, inherits the sentence's font, dotted underline to
+     signal it's interactive. The bold value <strong>s inside keep their styling. */
+  .dom-preview-values-btn {
+    font: inherit; color: inherit;
+    background: none; border: none; padding: 0; margin: 0;
+    cursor: help;
+    text-underline-offset: 2px;
+    text-decoration: underline dotted color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .dom-preview-values-btn:hover {
+    text-decoration-style: solid;
+    text-decoration-color: var(--accent);
+  }
+  .dom-preview-values-btn:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px;
+  }
+  .dom-preview-tablewrap { margin: 0; }
+  /* The target column, blank then filled, uses the accent (positive) tint so the
+     "fills in the blank" story reads at a glance. */
+  /* Truncation cell: representative features + "⋯ N more", so the target stays
+     visible without horizontal scroll. Muted, with dashed side rules to read as a gap. */
+  /* Solid side rules, NOT dashed: on this screen "dashed" now means exactly one thing
+     — the illustrative example container (.dom-example). Dashing a cell inside the
+     table made the fake parts look real and the real container look like data. */
+  .dom-preview-cell-more {
+    color: var(--text-3) !important;
+    text-align: center !important;
+    white-space: nowrap;
+    background: transparent !important;
+    border-left: 1px solid var(--border) !important;
+    border-right: 1px solid var(--border) !important;
+  }
+
+  /* ---- Worked example: containment + de-emphasis ----
+     The example is an illustration, not a form. A tinted, dashed, non-selectable
+     region with a badge that survives skimming — plus the looping fill animation —
+     so nobody reads it as something they must complete.
+
+     Inert on its own: no hover state, no cursor change, nothing to click. It becomes a
+     point-and-ask target only while "Click and ask" is armed, via data-ask-question (see
+     ExampleFrame in PredictPreview.tsx), and the ask-mode outline below is then the whole
+     affordance — which is why there is nothing to see here when the mode is off. */
+  .dom-example {
+    background: var(--surface-2);
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: 14px 16px 16px;
+    /* Not text to select and not a form to fill. Plain `default`, never `!important` —
+       the armed `.ask-mode *` cursor must still win over it. */
+    user-select: none;
+    cursor: default;
+  }
+  .dom-example .xp-prev-table tr:hover td { background: inherit; }
+  .dom-example-head {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 10px; margin-bottom: 10px;
+  }
+  .dom-example-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 11.5px; letter-spacing: .03em;
+    padding: 4px 10px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .dom-example-badge svg { flex-shrink: 0; color: var(--text-3); }
+  /* Fixed layout so revealing cells one by one can never resize a column — a table
+     that jumps as it fills reads as broken, not illustrative. */
+  .dom-example-table { table-layout: fixed; }
+  /* Cells fade in as the row fills. The value is always rendered (only its opacity
+     changes), so the column keeps its width from the first frame. */
+  .dom-example-cell {
+    opacity: 0;
+    transition: opacity .25s ease;
+  }
+  .dom-example-cell.is-in { opacity: 1; }
+  /* The loader in the target cell while the model "thinks" — dots only, no label, so
+     the cell keeps the width of an answer instead of jumping to fit a word. */
+  .dom-preview-cell-predicting {
+    background: var(--accent-soft) !important;
+    color: var(--accent-ink) !important;
+  }
+  .dom-preview-predicting {
+    display: inline-flex; align-items: center;
+    /* The dot's own margin-right supplies the spacing; trim the trailing one so the
+       group stays optically centred in the cell. */
+    line-height: 1;
+  }
+  .dom-preview-predicting .typing-dot:last-child { margin-right: 0; }
+  .dom-preview-th-target { color: var(--accent-ink) !important; background: var(--accent-soft) !important; }
+  .dom-preview-cell-blank {
+    font-family: var(--font-mono);
+    background: var(--accent-soft); color: var(--text-3);
+  }
+  .dom-preview-cell-filled,
+  .dom-preview-cell-new {
+    font-family: var(--font-mono); font-weight: 600;
+    background: var(--accent-soft); color: var(--accent-ink);
+  }
+  .dom-preview-mismatch { margin: 0; }
+  .dom-preview-switch { margin-top: 10px; }
+
+  .dom-cards { display: flex; flex-direction: column; gap: 12px; }
+  .dom-cardlist { display: flex; flex-direction: column; }
+  .dom-col-section-label {
+    font-size: 11.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .08em;
+    color: var(--text-3);
+  }
+  .dom-col-section-divider { border-top: 1px dashed var(--border-strong); }
+
+  /* ---- Domain column chip grid + detail modal (chip-grid redesign) ----
+     Inputs render as a grid of mono pill chips; clicking a chip opens the
+     detail modal. The target sits in its own dark-chip card. All colors come
+     from tokens so light/dark both hold. */
+  .dom-chip-grid {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dom-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    cursor: pointer;
+    transition: border-color .12s ease, background .12s ease;
+  }
+  .dom-chip:hover { border-color: var(--accent); }
+  .dom-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* A leakage-flagged input reads as a caution, not the neutral sage. */
+  .dom-chip.is-warn {
+    background: rgba(184, 118, 58, .12);
+    color: var(--warn);
+  }
+  .dom-chip .dom-chip-warn { display: inline-flex; flex-shrink: 0; }
+  /* An excluded input is de-emphasized (faded + struck through) so it reads as "not in
+     the model" at a glance, while staying clickable to re-include. */
+  .dom-chip.is-excluded {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text-2);
+    text-decoration: line-through;
+    text-decoration-color: var(--text-2);
+    opacity: .7;
+  }
+  .dom-chip.is-excluded:hover { border-color: var(--text-2); opacity: 1; }
+  .dom-chip .dom-chip-excluded { display: inline-flex; flex-shrink: 0; }
+
+  /* The include/exclude checkbox row inside the column detail modal. */
+  .dom-detail-exclude {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-1);
+    cursor: pointer;
+  }
+  .dom-detail-exclude input { cursor: pointer; }
+
+  /* Relationship divider between the inputs grid and the target card. */
+  .dom-flow-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0;
+    color: var(--text-2);
+    font-size: 12.5px;
+  }
+  .dom-flow-divider::before,
+  .dom-flow-divider::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed var(--border-strong);
+  }
+  .dom-flow-divider svg { flex-shrink: 0; color: var(--accent); }
+
+  /* Target card: one dark chip + caption + Change control. */
+  .dom-target-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .dom-target-chip {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--accent-ink);
+    color: var(--accent-soft);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: opacity .12s ease;
+  }
+  .dom-target-chip:hover { opacity: .88; }
+  .dom-target-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .dom-target-type {
+    font-size: 11px; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--text-3);
+    flex-shrink: 0;
+  }
+  .dom-target-caption { color: var(--text-2); font-size: 13px; min-width: 0; }
+  .dom-target-change { margin-left: auto; flex-shrink: 0; }
+  /* Inline target picker shown when the user clicks Change. */
+  .dom-target-picker { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+  /* ---- Detail modal body (rendered inside the shared ExploreModal shell) ---- */
+  /* Now the framed header bar's title (see .xp-modal--framed): the bar owns the spacing and
+     the close button sits in its own flex slot, so the old bottom margin and the right
+     padding that used to clear the floating × are gone. */
+  .dom-detail-head { display: flex; align-items: center; gap: 10px; }
+  .dom-detail-chip {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .dom-detail-type {
+    font-size: 11px; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--text-3);
+  }
+  /* The leakage block shares .dom-detail-narrative's container (rule above, same grounded/
+     theorized blocks) so both states of this slot look the same. .dom-detail-warn adds ONLY
+     the leakage-specific chrome: the "Possible data leak" flag. The shared blocks are
+     deliberately left un-retinted — recolouring them to the danger palette is what made the
+     two designs diverge. */
+  /* The leak flag, on its own line between the "AI Interpretation" source label and the
+     interpretation text it qualifies. Sits inside .xp-modal-theorized, whose label is mono/
+     uppercase — the flag is a sibling, not a child, so it needs no font resets. */
+  .dom-detail-warn-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    color: var(--danger);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .dom-detail-warn-head svg { flex-shrink: 0; }
+  .dom-detail-fieldlabel {
+    font-size: 11.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-3);
+    margin: 4px 0 8px;
+  }
+  .dom-detail-typerow { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+
+  /* ---- Type-override options (bin count/strategy, rare-value merge) ----
+     Shown under the Type dropdown in the column detail modal. Uses the accent
+     palette so the controls read as part of the same surface as the chip. */
+  .dom-opt-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .dom-opt-row-top { align-items: flex-start; }
+  .dom-opt-label {
+    flex: 0 0 auto; min-width: 110px;
+    font-size: 13px; color: var(--text-2);
+  }
+  .dom-opt-label-wide { min-width: 170px; }
+  .dom-opt-row-top .dom-opt-label { padding-top: 7px; }
+  .dom-opt-slider { flex: 1; min-width: 0; accent-color: var(--accent); }
+  .dom-opt-value {
+    flex: 0 0 auto; min-width: 26px; text-align: right;
+    font-size: 14px; font-weight: 500; color: var(--text-1);
+  }
+  .dom-opt-value-wide { min-width: 72px; }
+  /* Hints and captions align under the control column, not the label. */
+  .dom-opt-hint {
+    margin: -4px 0 14px 122px;
+    font-size: 12.5px; line-height: 1.5; color: var(--text-3);
+  }
+  .dom-opt-seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .dom-opt-segbtn {
+    padding: 6px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .dom-opt-segbtn:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+  .dom-opt-segbtn.is-on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .dom-opt-check {
+    display: flex; align-items: center; gap: 9px;
+    margin: 0 0 14px 122px;
+    font-size: 13px; color: var(--text-2);
+  }
+  .dom-opt-check input { accent-color: var(--accent); }
+  .dom-opt-caption {
+    margin: 8px 0 12px;
+    font-size: 11.5px; line-height: 1.6; color: var(--text-3);
+  }
+
+  /* ---- "Your data" strip: the persistent real distribution ----
+     Present in every type state; the type changes only the annotation drawn over it. */
+  /* The binned section's primer — what grouping IS, above the controls that tune it.
+     Neutral body copy: this explains a type cast, so it must not read as a warning. */
+  .dom-detail-primer-text {
+    margin: 0 0 12px;
+    font-size: 12.5px; line-height: 1.55; color: var(--text-2);
+  }
+
+  /* ---- Bin preview table (nominal-binned cast) ----
+     Replaced the density stripe for this cast: the question is "what groups will the model
+     get", which is a list, not a picture. Estimated figures carry a "≈" from the component
+     (see binPreview.ts) — the table's tidy numerals would otherwise imply a precision that
+     equal-frequency boundaries don't have. */
+  .bin-preview { margin-bottom: 12px; }
+  .bin-preview table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .bin-preview-lead {
+    caption-side: top; text-align: left;
+    padding: 0 0 10px;
+    font-size: 12.5px; line-height: 1.55; color: var(--text-2);
+  }
+  .bin-preview-lead strong { font-weight: 600; color: var(--text-1); }
+  .bin-preview thead th {
+    font-size: 10.5px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: var(--text-3); text-align: left;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bin-preview thead th:first-child { padding-left: 0; }
+  .bin-preview thead th.bp-num { text-align: right; }
+  .bin-preview tbody td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .bin-preview tbody td:first-child { padding-left: 0; }
+  .bin-preview tbody tr:last-child td { border-bottom: none; }
+  .bin-preview tbody tr:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .bin-preview .bp-group { color: var(--text-3); font-size: 12px; width: 2.5em; }
+  .bin-preview .bp-range { color: var(--text-1); }
+  .bin-preview .bp-count {
+    text-align: right; color: var(--text-2);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .bin-preview .bp-share { min-width: 110px; }
+  .bp-share-track {
+    display: inline-block; vertical-align: middle;
+    width: 60px; height: 8px;
+    background: color-mix(in srgb, var(--text-3) 12%, transparent);
+    border-radius: 4px;
+  }
+  .bp-share-bar {
+    display: block; height: 100%; min-width: 3px;
+    border-radius: 4px; background: var(--accent);
+  }
+  .bp-share-pct {
+    display: inline-block; vertical-align: middle; margin-left: 6px;
+    font-size: 11.5px; color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .bin-preview .bp-collapse td {
+    color: var(--text-3); font-size: 12px;
+    text-align: center; padding: 6px 0;
+  }
+  .bin-preview .bp-collapse button {
+    font: inherit; color: inherit;
+    background: none; border: none; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 2px;
+    padding: 2px 4px;
+  }
+  .bin-preview .bp-collapse button:hover { color: var(--text-2); }
+  .bin-preview .bp-collapse button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px;
+  }
+  /* Categories table: the merge threshold's effect, stated rather than colour-coded. */
+  .bin-preview .bp-status { color: var(--text-3); font-size: 12px; white-space: nowrap; }
+  .bin-preview .bp-status-merged { color: var(--warning, #c9922f); }
+  .bin-preview tbody tr.bp-row-merged .bp-range { color: var(--text-3); }
+  .bp-share-bar.is-merged { background: var(--warning, #c9922f); opacity: .75; }
+  /* The "other" summary row — what the merged values collapse into. */
+  .bin-preview tbody tr.bp-row-total td {
+    border-top: 1px solid var(--border-strong);
+    font-weight: 600; color: var(--text-2);
+  }
+  .bin-preview tbody tr.bp-row-total .bp-status { font-weight: 400; }
+
+  .bin-preview-note {
+    font-size: 11.5px; line-height: 1.5; color: var(--text-3);
+    margin: 12px 0 0; padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+
+
+  /* Boundary lines encode certainty: solid = exact and reproducible, dashed = an
+     estimate WEKA settles at training time. Never mix the two meanings. */
+  .dom-strip-cut { stroke: var(--accent-ink); stroke-width: 1.4; }
+  .dom-strip-cut.is-estimate { stroke-dasharray: 4 3; opacity: .8; }
+  .dom-strip-cutlabel { font-size: 9px; fill: var(--text-3); }
+  .dom-strip-axis {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--text-3); margin-bottom: 10px;
+  }
+  .dom-strip-stats {
+    display: flex; flex-wrap: wrap; gap: 18px;
+    font-size: 11.5px; color: var(--text-2); margin-bottom: 10px;
+  }
+  .dom-strip-stats b { color: var(--text-1); font-weight: 600; }
+  .dom-strip-note {
+    margin: 0 0 12px;
+    font-size: 12.5px; line-height: 1.55; color: var(--text-2);
+  }
+  /* Stands in for a preview table while its data loads, so resolving the fetch doesn't
+     shift the modal. Approximate by design — the real height depends on the row count. */
+  .dom-strip-skeleton {
+    height: 118px; border-radius: 6px; margin-bottom: 10px;
+    background: linear-gradient(var(--surface-2, rgba(0,0,0,.04)), var(--surface-2, rgba(0,0,0,.04)));
+  }
+  .dom-strip-placeholder {
+    padding: 22px; margin-bottom: 12px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    text-align: center;
+    font-size: 12.5px; color: var(--text-3);
+  }
+
+  /* ---- Conditional note: severity carries the kind of claim being made ---- */
+  .dom-note {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin-bottom: 14px; padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12.5px; line-height: 1.5;
+  }
+  .dom-note svg { flex-shrink: 0; margin-top: 1px; }
+  .dom-note p { margin: 0; }
+  .dom-note-info {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent-ink);
+  }
+  .dom-note-warn {
+    background: rgba(201, 146, 47, .12);
+    color: color-mix(in srgb, #8a5a1d 85%, var(--text-1));
+  }
+  .dom-note-danger {
+    background: rgba(182, 90, 79, .08);
+    color: var(--danger);
+  }
+  @media (max-width: 560px) {
+    .dom-opt-row { flex-wrap: wrap; }
+    .dom-opt-label, .dom-opt-label-wide { min-width: 100%; }
+    .dom-opt-hint, .dom-opt-check { margin-left: 0; }
+  }
+
+
+  /* ---- Setup stage redesign (hero + strip + canvas/plan split) ---- */
+  .setup-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+    align-items: start;
+    margin-top: 18px;
+  }
+  .setup-main { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+  .setup-rail { position: sticky; top: 8px; min-width: 0; }
+  @media (max-width: 1180px) {
+    .setup-split { grid-template-columns: minmax(0, 1fr); }
+    .setup-rail { position: static; }
+  }
+
+  /* Experiment-diagram card — the left numbered pipeline (replaces the SVG canvas). */
+  .setup-pipeline-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 20px;
+    overflow: hidden;
+  }
+  .setup-pipeline-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .setup-pipeline-title { font-family: var(--font-serif); font-size: 20px; font-weight: 500; letter-spacing: -.01em; margin: 0; }
+  .setup-pipeline-sub { margin: 5px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.45; }
+  .setup-statuspill {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Numbered vertical pipeline: connector line runs behind the numbered bullets. */
+  .setup-pipeline { position: relative; display: grid; gap: 14px; }
+  .setup-step { position: relative; display: grid; grid-template-columns: 32px 1fr; gap: 14px; align-items: start; }
+  /* Connector line: drawn per-step from the bullet down to the next step, so the
+     last step never trails a line below it. */
+  .setup-step::before {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 16px;
+    bottom: -14px;
+    width: 2px;
+    background: color-mix(in srgb, var(--accent) 35%, var(--border));
+  }
+  .setup-step:last-child::before { display: none; }
+  .setup-step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 700;
+    font-size: 13px;
+    z-index: 1;
+    border: 3px solid var(--surface); /* masks the connector line behind the bullet */
+  }
+  .setup-step-main {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    font: inherit;
+    color: inherit;
+  }
+  .setup-step-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+  .setup-step-title svg { color: var(--accent); }
+  .setup-step-desc { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.5; }
+  /* The "Why recommended" line under the preprocessing summary — muted, slight gap. */
+  .setup-step-why { margin-top: 4px; color: var(--text-3); font-size: 12.5px; }
+  .setup-step-why strong { color: var(--text-2); font-weight: 600; }
+  /* Clickable steps (model comparison, new column) — a real <button> for a11y. */
+  .setup-step-clickable .setup-step-main { cursor: pointer; transition: border-color .15s, background .15s; }
+  .setup-step-clickable .setup-step-main:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 55%, var(--bg-elev)); }
+  .setup-step-clickable .setup-step-main:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Step 1 — file summary tiles. */
+  .setup-tile-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .setup-tile { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 10px 12px; }
+  .setup-tile-num { display: block; font-family: var(--font-serif); font-size: 20px; line-height: 1; color: var(--text); }
+  .setup-tile-label { display: block; margin-top: 5px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); }
+
+  /* Step 2 — expandable data-type cards. */
+  .setup-typecards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  @media (max-width: 640px) { .setup-typecards { grid-template-columns: 1fr; } }
+  .setup-typecard { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+  .setup-typecard > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+  }
+  .setup-typecard > summary::-webkit-details-marker { display: none; }
+  .setup-typecard-head { display: block; }
+  .setup-typecard-head strong { display: block; font-size: 14px; }
+  .setup-typecard-desc { display: block; margin-top: 4px; font-size: 12px; color: var(--text-2); line-height: 1.4; }
+  .setup-typecard-count {
+    align-self: flex-start;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .setup-typecard[open] > summary { border-bottom: 1px dashed var(--border); }
+  .setup-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; }
+  .setup-chips-empty { color: var(--text-3); font-size: 12.5px; }
+  .setup-chip {
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .setup-chip:hover { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+  .setup-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Step 6 — prediction target card. */
+  .setup-target {
+    margin-top: 10px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  }
+  .setup-target-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-ink); font-weight: 600; }
+  .setup-target-name { font-size: 18px; font-weight: 700; color: var(--accent-ink); }
+
+  /* Clustering — new-column preview inside its step. */
+  .setup-newcolumn {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    border: 1.5px dashed var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  /* ---- Setup: "Experiment settings" card (supervised branch) ---- */
+  /* A plain header + a stack of bordered rows (no connector line — each row is its
+     own card, unlike the clustering pipeline). */
+  .setup-settings-rows { display: flex; flex-direction: column; gap: 12px; }
+  .setup-settings-row {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .setup-settings-row:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 45%, var(--bg-elev)); }
+  .setup-settings-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .setup-settings-row-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .setup-settings-row-main { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; min-width: 0; }
+  .setup-settings-row-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 700;
+    font-size: 12.5px;
+  }
+  .setup-settings-row-title { font-size: 14.5px; font-weight: 700; color: var(--text); margin-bottom: 3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .setup-settings-row-desc { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.5; }
+  .setup-settings-row-current {
+    flex: 0 0 auto;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .setup-settings-row-current-label { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-3); font-weight: 600; }
+  .setup-settings-row-current-value { display: block; margin-top: 3px; font-size: 14px; font-weight: 700; color: var(--text); }
+  @media (max-width: 640px) {
+    .setup-settings-row-inner { flex-direction: column; }
+    .setup-settings-row-current { text-align: left; }
+  }
+
+  /* Plan sidebar — scrollable body + pinned actions (mirrors mockup 1fr/auto rows). */
+  .setup-plan {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    max-height: calc(100vh - 130px);
+  }
+  @media (max-width: 1180px) {
+    .setup-plan { max-height: none; }
+  }
+  .setup-plan-scroll { overflow: auto; min-height: 0; padding: 18px 18px 10px; }
+  .setup-plan-title {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+    margin: 8px 0 6px;
+    color: var(--text);
+  }
+  .setup-plan-body { font-size: 13.5px; line-height: 1.55; color: var(--text-2); margin: 0 0 14px; }
+  .setup-plan-body strong,
+  .setup-plan-body .mono { color: var(--text); }
+
+  .setup-checklist { display: grid; gap: 8px; margin: 0 0 14px; }
+  .setup-check {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    border-radius: var(--radius);
+    line-height: 1.35;
+  }
+  .setup-check-tick {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .setup-check strong { display: block; font-size: 13px; margin-bottom: 1px; }
+  .setup-check small { color: var(--text-2); font-size: 12.5px; }
+
+  .setup-warning {
+    margin-top: 12px;
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--warn) 32%, var(--surface));
+  }
+  .setup-warning strong { color: var(--warn); }
+  .setup-warning ul { margin: 6px 0 0; padding-left: 18px; }
+
+  /* Sidebar — "Main decision" box (green) + "Needs your attention" cards (amber). */
+  .setup-decision {
+    margin: 12px 0 16px;
+    padding: 14px;
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  }
+  .setup-decision-eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--accent-ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .setup-decision-title { display: block; font-size: 16px; line-height: 1.3; color: var(--text); }
+  .setup-decision-title .mono { color: var(--accent-ink); }
+  .setup-decision-body { margin: 8px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.5; }
+  .setup-decision-body .mono { color: var(--text); }
+
+  .setup-attention-block { margin-top: 16px; }
+  .setup-attention-note { margin: 10px 0 0; color: var(--text-3); font-size: 12px; line-height: 1.45; }
+
+  /* Preprocessing editor modal (PreprocessingModal) — footer note + options error. */
+  .setup-prep-footer-note {
+    flex: 1; color: var(--text-3); font-size: 12px; line-height: 1.4;
+  }
+  .setup-prep-error {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  }
+
+  .setup-plan-actions {
+    border-top: 1px solid var(--border);
+    padding: 12px 16px 14px;
+    display: grid;
+    gap: 8px;
+  }
+  /* Stacked, full-width actions: the primary Continue sits on top (see ReviewSidebar),
+     with the lower-intent "Ask about this setup" beneath it. Both stretch to the rail
+     width, so both need centring — .btn is inline-flex and would otherwise sit left. */
+  .setup-plan-buttons { display: grid; gap: 8px; }
+  .setup-plan-buttons .btn { justify-content: center; }
+  /* ✦ marks a control that seeds the assistant composer — same convention as the chat
+     pills' .xp-pill-q::before. A dedicated rule rather than reusing that class, which is
+     scoped to .xp-pill and carries a hover-arrow this button doesn't want. .btn's own
+     gap spaces it like the icon it replaced. */
+  .setup-plan-ask-mark { opacity: .7; }
+  .setup-confirm-error { font-size: 12px; color: var(--warn); line-height: 1.4; }
+
+  /* ---- Upload stage: additive collection (slot layout) ---- */
+
+  /* Cool-toned pair for the notes role's file icon (parallels --accent for data).
+     Defined here so both themes get a value; overridden in the dark block below. */
+  :root { --upload-note-ink: #46617d; --upload-note-soft: #e4ebf2; }
+
+  /* Mono accent chip for a held file's name in a slot title. */
+  .chip {
+    font-family: var(--font-mono);
+    font-size: .82em;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  /* Danger + link button variants used on the upload card. */
+  .btn-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, var(--border-strong)); }
+  .btn-danger:hover { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+  .btn-link {
+    border: 0; background: none; padding: 2px 4px; border-radius: 5px;
+    color: var(--text-2); font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .btn-link:hover { color: var(--text); background: var(--surface-2); }
+  .btn-link.danger:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+
+  /* Empty-state dropzone additions (reuses .dropzone). */
+  .upload-dropzone-icon {
+    width: 42px; height: 42px; margin: 0 auto 12px;
+    border-radius: 11px; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent-ink);
+  }
+  .upload-dropzone-title { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+  .upload-drop-actions {
+    margin-top: 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+
+  /* The held-collection card. */
+  .upload-card { overflow: hidden; }
+
+  /* A file slot: one collapsible row per role (dataset / notes). */
+  .upload-slot { border-bottom: 1px solid var(--border); }
+  .upload-slot-head { display: flex; align-items: center; gap: 10px; padding-right: 18px; }
+  .upload-slot-toggle {
+    flex: 1; min-width: 0; border: 0; background: none; text-align: left; cursor: pointer;
+    padding: 15px 8px 15px 20px;
+    display: flex; align-items: center; gap: 11px;
+  }
+  .upload-slot-toggle:hover { background: var(--surface-2); }
+  .upload-slot-copy { min-width: 0; }
+  .upload-slot-title {
+    display: block; font-size: 13.5px; color: var(--text-2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .upload-slot-title strong {
+    font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; color: var(--text);
+    background: var(--accent-soft); padding: 1px 6px; border-radius: 5px;
+  }
+  .upload-slot-meta { display: block; font-size: 12px; color: var(--text-3); margin-top: 3px; }
+  .upload-slot-actions { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+  .upload-slot-body { padding: 0 20px 18px; }
+  .upload-body-note { font-size: 12px; color: var(--text-3); margin: 10px 0 0; }
+  .upload-notes-body {
+    max-height: 200px; overflow: auto;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; font-size: 13px; line-height: 1.6; white-space: pre-wrap;
+  }
+
+  /* Right-caret chevron that rotates to point down when the row is open. */
+  .chev {
+    flex: 0 0 auto; color: var(--text-3); display: inline-flex;
+    transform: rotate(-90deg); transition: transform .16s ease;
+  }
+  .chev.open { transform: rotate(0deg); }
+
+  /* The soft prompt shown when a role is still empty (data-missing or notes-ask). */
+  .upload-ask {
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+    padding: 18px 20px;
+  }
+  .upload-ask-heading { font-family: var(--font-serif); font-size: 17px; font-weight: 500; margin: 0 0 4px; }
+  .upload-ask-body {
+    margin: 0 0 14px; font-size: 13px; line-height: 1.5; max-width: 520px;
+    color: color-mix(in srgb, var(--accent-ink) 75%, var(--text));
+  }
+  .upload-ask-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  /* The add row + collapsible held-files inventory. */
+  .upload-add-row {
+    background: var(--bg-elev);
+    padding: 12px 18px 12px 20px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .upload-add-copy { font-size: 13px; color: var(--text-2); font-weight: 600; }
+  .upload-add-spacer { flex: 1; }
+  .upload-held-toggle {
+    border: 0; background: none; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--text-2); padding: 6px 8px; border-radius: 6px;
+  }
+  .upload-held-toggle:hover { background: var(--surface-2); }
+  .upload-held-list {
+    background: var(--bg-elev); border-top: 1px solid var(--border);
+    padding: 4px 20px 16px;
+  }
+  .upload-file-row {
+    display: flex; align-items: center; gap: 11px;
+    padding: 7px 0; border-bottom: 1px solid var(--border);
+  }
+  .upload-file-row:last-child { border-bottom: 0; }
+  .upload-file-row.muted .upload-file-name { color: var(--text-3); }
+  .upload-file-glyph { width: 24px; height: 24px; flex: 0 0 auto; display: block; }
+  .upload-file-name {
+    flex: 1; min-width: 0; font-family: var(--font-mono); font-size: 12px; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .upload-file-remove {
+    border: 0; background: none; color: var(--text-3);
+    padding: 6px; border-radius: 6px; flex: 0 0 auto;
+    display: inline-flex; cursor: pointer;
+  }
+  .upload-file-remove:hover { color: var(--text); background: var(--surface-2); }
+
+  /* Actions row + privacy note. */
+  .upload-actions {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 16px; padding-top: 20px;
+  }
+  .upload-error { color: var(--danger); font-size: 12px; }
+
+  /* Return-visit "already uploaded" card reuses a compact verdict header. */
+  .upload-verdict { padding: 22px 24px; }
+  .upload-verdict-row {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 18px;
+  }
+  .upload-verdict-main { min-width: 0; flex: 1; }
+  .upload-verdict-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+  .upload-verdict-line {
+    font-family: var(--font-serif); font-size: clamp(20px, 2.2vw, 25px);
+    line-height: 1.3; margin: 0; font-weight: 500;
+  }
+  .upload-facts {
+    margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    color: var(--text-2); font-size: 13px;
+  }
+  .upload-facts .dot { color: var(--text-3); }
+
+  /* Full-page drop veil. */
+  .upload-drop-veil {
+    position: fixed; inset: 0; z-index: 40;
+    display: none; place-items: center;
+    background: color-mix(in srgb, var(--accent-soft) 88%, transparent);
+  }
+  .upload-drop-veil.show { display: grid; }
+  .upload-drop-veil-inner {
+    border: 2px dashed var(--accent); border-radius: var(--radius-lg);
+    background: var(--surface); padding: 28px 40px; text-align: center;
+    font-family: var(--font-serif); font-size: 22px; color: var(--accent-ink);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .12);
+  }
+
+  /* Toast. */
+  .upload-toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 50;
+    background: var(--text); color: var(--surface);
+    border-radius: 9px; padding: 10px 13px; font-size: 12px;
+    opacity: 0; transform: translateY(8px); pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+  }
+  .upload-toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 700px) {
+    .upload-slot-head { flex-wrap: wrap; padding-bottom: 10px; }
+    .upload-slot-actions { padding-left: 39px; }
+    .upload-verdict { padding-inline: 16px; }
+    .upload-actions { flex-direction: column; align-items: stretch; }
+    .upload-actions .btn-primary { width: 100%; justify-content: center; }
+    .chip { white-space: normal; word-break: break-all; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chev, .upload-toast { transition: none; }
+    /* The example loop doesn't run under reduced motion (useExampleCycle returns the
+       finished row and schedules nothing) — make sure the cells are visible rather
+       than stuck at opacity 0, and stop the loader dots blinking. */
+    .dom-example-cell { opacity: 1; transition: none; }
+    .dom-example .typing-dot { animation: none; opacity: .6; }
+    /* The veil must still APPEAR (it carries the instruction) — only its fade is dropped.
+       The wiggle is pure motion, so it goes entirely; the seeded text is still visible. */
+    .ask-panel-veil { animation: none; }
+    .composer-box.is-wiggling { animation: none; }
+    /* Docking still repositions the modal (that's the point) — only its slide is dropped. */
+    .xp-modal--docked { animation: none; }
+  }

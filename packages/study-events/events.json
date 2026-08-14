@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "comment": "SINGLE SOURCE OF TRUTH for GLAMLI research telemetry event names (master plan §11). Both the Python package (glamli_study_events) and the TypeScript module (@glamli/study-events) load this file; neither hard-codes the list. A parity test asserts both derive the identical sorted, de-duplicated set. To add an event: add it here, in the correct group, then run the parity tests.",
+  "groups": {
+    "study": [
+      "study.session_started",
+      "study.session_completed",
+      "condition.started",
+      "condition.completed",
+      "task.started",
+      "task.completed",
+      "task.abandoned"
+    ],
+    "navigation": [
+      "stage.entered",
+      "stage.left",
+      "stage.backtracked",
+      "subview.opened",
+      "help.opened",
+      "assistant.point_and_ask",
+      "domain.reset_to_defaults"
+    ],
+    "dataset": [
+      "file.upload_started",
+      "file.upload_completed",
+      "file.upload_rejected",
+      "dataset.previewed",
+      "dataset.familiarity_recorded",
+      "dataset.metadata_attached",
+      "dataset.folder_browsed",
+      "column.description_changed",
+      "column.role_changed",
+      "column.excluded",
+      "target.selected",
+      "task_type.selected"
+    ],
+    "eda_checklist": [
+      "eda_checklist.shown",
+      "eda_checklist.item_opened",
+      "eda_checklist.item_checked",
+      "eda_checklist.resent"
+    ],
+    "explore": [
+      "explore.filter_applied",
+      "explore.filter_cleared"
+    ],
+    "agent": [
+      "agent.started",
+      "agent.completed",
+      "agent.failed",
+      "agent.output_rejected",
+      "agent.clarification_requested"
+    ],
+    "llm": [
+      "llm.call_started",
+      "llm.call_completed",
+      "llm.call_failed",
+      "llm.structured_output_invalid"
+    ],
+    "mcp": [
+      "mcp.tool_started",
+      "mcp.tool_succeeded",
+      "mcp.tool_failed",
+      "mcp.tool_rejected"
+    ],
+    "experiment": [
+      "experiment.plan_created",
+      "experiment.plan_confirmed",
+      "experiment.preprocessing_edited",
+      "experiment.models_edited",
+      "experiment.evaluation_edited",
+      "experiment.metrics_edited",
+      "training.started",
+      "training.stage_changed",
+      "training.completed",
+      "training.failed",
+      "model.selected",
+      "diagnostic.viewed"
+    ],
+    "expertise": [
+      "expertise.calibration_started",
+      "expertise.answer_recorded",
+      "expertise.assessment_created",
+      "expertise.assessment_updated",
+      "expertise.override_selected",
+      "response.language_policy_applied",
+      "response.gauged_level_scored"
+    ],
+    "satisfaction": [
+      "satisfaction.direct_rating_recorded",
+      "satisfaction.explanation_level_rating_recorded",
+      "satisfaction.comment_recorded",
+      "satisfaction.evaluation_started",
+      "satisfaction.evaluation_completed",
+      "satisfaction.evaluation_failed"
+    ],
+    "trust": [
+      "confidence.recorded",
+      "prediction.submitted",
+      "prediction.viewed",
+      "prediction.explanation_viewed",
+      "prediction.action_selected",
+      "prediction.rejected"
+    ],
+    "recovery": [
+      "error.shown",
+      "recovery.proposed",
+      "recovery.confirmed",
+      "recovery.attempted",
+      "recovery.succeeded",
+      "recovery.failed"
+    ]
+  }
+}

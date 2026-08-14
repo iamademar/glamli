@@ -1,0 +1,17 @@
+{
+  "name": "@glamli/contracts",
+  "version": "0.1.0",
+  "description": "GLAMLI shared API + agent contracts (generated TypeScript types)",
+  "type": "module",
+  "types": "api.d.ts",
+  "exports": {
+    "./api": "./api.d.ts"
+  },
+  "scripts": {
+    "gen": "openapi-typescript http://localhost:8000/openapi.json -o api.d.ts",
+    "gen:check": "openapi-typescript http://localhost:8000/openapi.json -o /tmp/glamli-api.d.ts && diff -u api.d.ts /tmp/glamli-api.d.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.4.0"
+  }
+}

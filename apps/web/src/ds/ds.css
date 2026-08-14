@@ -1,0 +1,2876 @@
+/*
+ * Glamli design system — SCOPED layer.
+ *
+ * Token bodies copied verbatim from design/Glamli-Design-System/tokens/
+ * (colors, typography, spacing, shape) on 2026-08-13; element defaults adapted
+ * from that kit's base/base.css. The kit declares tokens on :root and styles
+ * bare elements (body, h1..h4, p, a, :focus-visible). Both are re-homed here
+ * under .glamli-ds so the design system reaches only the pages that opt in.
+ *
+ * This app still renders every un-migrated page from src/design-system/styles.css
+ * (a 4981-line global sheet). That file and this one must never meet: the two
+ * systems disagree on canvas, accent, type and radius, and two token names
+ * (--border-strong, --danger) collide outright.
+ *
+ * THE INVARIANT: every rule below starts with `.glamli-ds`. No token may be
+ * declared at document root — one escaping there would repaint the whole app.
+ * Check with (anchored, so this comment does not match):
+ *     grep -nE '^\s*:root' src/ds/ds.css   -> expect no matches
+ *
+ * Corollary: never use a global class (.btn, .card, .muted…) inside the
+ * wrapper. It would silently resolve --border-strong/--danger to DS values.
+ * Migrated pages carry no className except `glamli-ds` itself.
+ *
+ * To re-sync, diff against the kit and re-apply the scoping.
+ */
+
+.glamli-ds {
+  /* ---- Base: cool paper surfaces ---- */
+  --canvas: #F4F6F7;
+  --paper: #FFFFFF;
+  --paper-sunken: #EDF0F2;
+
+  /* ---- Base: ink ---- */
+  --ink: #16232C;
+  --ink-muted: #3E5262;
+  --ink-faint: #5B707E;
+
+  /* ---- Base: lines ---- */
+  --line: #D9E0E5;
+  --line-strong: #C6D0D7;
+  --scale-tick: #8FA0AC;
+
+  /* ---- Base: action blue (one per screen) ---- */
+  --action: #0E62A8;
+  --action-dark: #0B4E86;
+  --action-soft: #E8F1F8;
+
+  /* ---- Base: semantic (meaning only, never decoration) ---- */
+  --confirm: #22735A;
+  --confirm-soft: #E6F2ED;
+  --confirm-ink: #17513F;
+  --caution: #B87514;
+  --caution-soft: #FBF1DE;
+  --caution-ink: #6E4A10;
+  --danger: #B2433E;
+  --danger-soft: #F9ECEB;
+
+  /* ---- Semantic aliases ---- */
+  --surface-canvas: var(--canvas);
+  --surface-card: var(--paper);
+  --surface-sunken: var(--paper-sunken);
+  --surface-selected: var(--action-soft);
+
+  --text-heading: var(--ink);
+  --text-body: var(--ink);
+  --text-support: var(--ink-muted);
+  --text-hint: var(--ink-faint);
+  --text-link: var(--action);
+  --text-on-action: #FFFFFF;
+
+  --border-default: var(--line);
+  --border-strong: var(--line-strong);
+  --border-focus: var(--action);
+
+  --action-bg: var(--action);
+  --action-bg-hover: var(--action-dark);
+  --focus-ring: 0 0 0 3px rgba(14, 98, 168, .4);
+  --focus-ring-inset: 0 0 0 3px rgba(14, 98, 168, .18);
+
+  --status-confirm: var(--confirm);
+  --status-caution: var(--caution);
+  --status-danger: var(--danger);
+
+  /* ---- Data-grammar aliases ---- */
+  --scale-rule: var(--line-strong);
+  --scale-interval: var(--action);
+  --scale-point: var(--action-dark);
+  --scale-baseline: var(--ink-faint);
+
+  /* ---- Families: two faces, two jobs ---- */
+  --font-ui: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  /* ---- Sizes ---- */
+  --text-page-title: 34px;
+  --text-stage-title: 24px;
+  --text-section: 17px;
+  --text-body-size: 16px;
+  --text-support-size: 14px;
+  --text-hint-size: 13px;
+  --text-micro: 12px;
+  --text-kicker: 12px;
+
+  /* ---- Weights ---- */
+  --weight-regular: 400;
+  --weight-medium: 500;   /* data face only */
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ---- Line heights ---- */
+  --leading-tight: 1.2;
+  --leading-body: 1.55;
+
+  /* ---- Tracking ---- */
+  --tracking-heading: -0.015em;
+  --tracking-kicker: .1em;
+  --tracking-eyebrow: .06em;
+
+  /* ---- Measure ---- */
+  --measure: 68ch;
+  --measure-sentence: 46ch;
+
+  /* ---- Semantic aliases ---- */
+  --type-heading-family: var(--font-ui);
+  --type-body-family: var(--font-ui);
+  --type-metric-family: var(--font-data);
+
+  /* ---- Spacing: 8-derived ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  /* ---- Spacing: semantic aliases ---- */
+  --gutter-card: var(--space-5);
+  --gutter-card-tight: var(--space-4);
+  --gap-controls: 10px;
+  --gap-stack: var(--space-4);
+  --section-gap: var(--space-8);
+  --control-height: 40px;
+  --page-max: 1040px;
+
+  /* ---- Radius: nothing above 12px ---- */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 999px;   /* progress-rail steps only */
+
+  /* ---- Elevation: exactly one shadow ---- */
+  --shadow: 0 1px 2px rgba(22, 35, 44, .05), 0 4px 14px rgba(22, 35, 44, .05);
+
+  --border-width: 1px;
+  --border-accent-width: 3px;
+  --transition: .15s ease;
+
+  /*
+   * Element defaults, from the kit's `body { … }` rule. The wrapper is the
+   * "body" of the DS world: it paints the canvas and sets the type baseline
+   * that everything inside inherits. The kit's `margin: 0` is dropped —
+   * meaningless on a div — and `* { box-sizing }` is dropped because the
+   * global sheet already sets it identically for the whole document.
+   */
+  background: var(--surface-canvas);
+  color: var(--text-body);
+  font-family: var(--font-ui);
+  font-size: var(--text-body-size);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.glamli-ds h1,
+.glamli-ds h2,
+.glamli-ds h3,
+.glamli-ds h4 {
+  margin: 0;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-heading);
+  font-weight: var(--weight-bold);
+}
+.glamli-ds h1 { font-size: var(--text-page-title); }
+.glamli-ds h2 { font-size: var(--text-stage-title); }
+.glamli-ds h3 { font-size: var(--text-section); font-weight: var(--weight-semibold); }
+
+/* The 68ch measure is a real DS rule; scoped, it cannot reach other pages. */
+.glamli-ds p { margin: 0; max-width: var(--measure); }
+
+/*
+ * App-layout token, not from the kit. The workflow shell's assistant column
+ * keeps the width the legacy .app-shell grid used (520px, 440px under 1280px)
+ * because the chat composer is tuned to it. The kit specifies a 340px panel on
+ * the right; moving and resizing it is a layout change, not a restyle.
+ */
+.glamli-ds { --shell-aside: 520px; }
+@media (max-width: 1280px) {
+  .glamli-ds { --shell-aside: 440px; }
+}
+
+/*
+ * ---- Overrides for legacy classes that survive inside the wrapper ----
+ *
+ * Everything above restyles markup this migration owns. The rules below are the
+ * exception: a handful of legacy class names cannot be replaced with inline
+ * styles, so they are re-skinned here instead. Scoped to .glamli-ds, they reach
+ * only migrated pages; Domain, Setup, Run and Predict keep the legacy look.
+ *
+ * Each one is here for a reason, not convenience:
+ *   .msg*          — rendered by Message.tsx, shared with un-migrated stages
+ *   .chat-feed     — spacing only
+ *   .composer*     — the wiggle nudge is a CSS keyframe keyed to .is-wiggling
+ *   table.preview  — RENAMING IS FORBIDDEN. screenContext.ts lists this exact
+ *                    selector in RAW_DATA_SELECTORS to keep participants' raw
+ *                    rows out of the assistant's context. Restyle only.
+ *   .chip          — defined inside the legacy sheet's upload block and used by
+ *                    five other features, so it is re-skinned, never edited.
+ */
+.glamli-ds .chat-feed { padding: 18px; display: flex; flex-direction: column; gap: 18px; }
+
+.glamli-ds .msg-meta { font-size: 11px; letter-spacing: var(--tracking-eyebrow); color: var(--ink-faint); }
+.glamli-ds .msg-bubble {
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: var(--text-support-size);
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+.glamli-ds .msg.user .msg-bubble {
+  background: var(--action-soft);
+  border-color: #D3E5F2;
+  color: var(--ink);
+  padding: 10px 12px;
+  font-style: normal;
+}
+.glamli-ds .msg-bubble strong { color: var(--ink); font-weight: var(--weight-semibold); }
+.glamli-ds .msg-bubble code,
+.glamli-ds .msg-bubble .ref {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  padding: 1px 5px;
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  color: var(--action-dark);
+}
+
+/*
+ * ---- EDA checklist card (assistant messages) ----
+ *
+ * Rendered by EdaChecklistCard.tsx inside a chat message, so it appears in the
+ * migrated panel on every stage — including the four whose bodies are still
+ * legacy. Restyled by class name because EdaChecklistCard.test.tsx asserts on
+ * `.eda-fact-list` / `.eda-fact-lead` nesting via closest(); CSS-only keeps
+ * that intact.
+ *
+ * The ✓ / ! / ○ glyphs stay. The kit prefers colour and shape over icons, but
+ * these mark real state on a checklist rather than decorating it, and they are
+ * what makes the list scannable.
+ */
+.glamli-ds .eda-item {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.glamli-ds .eda-intro,
+.glamli-ds .eda-facts,
+.glamli-ds .eda-fact-lead,
+.glamli-ds .eda-fact-list { color: var(--ink-muted); }
+.glamli-ds .eda-question {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+/* 11px legacy — under the kit's 12px floor. */
+.glamli-ds .eda-status { font-size: var(--text-micro); }
+.glamli-ds .eda-status.done {
+  background: var(--confirm-soft);
+  color: var(--confirm);
+}
+.glamli-ds .eda-status.attention {
+  background: var(--caution-soft);
+  color: var(--caution-ink);
+}
+/* The ring gives an unstarted item a definite edge — without it the ○ reads as
+   a smudge rather than a slot waiting to be filled. */
+.glamli-ds .eda-status.todo {
+  background: transparent;
+  color: var(--ink-faint);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.glamli-ds .composer-box:focus-within {
+  border-color: var(--action);
+  box-shadow: var(--focus-ring-inset);
+}
+.glamli-ds .composer textarea {
+  width: 100%; min-height: 40px; max-height: 140px;
+  border: none; outline: none; resize: none; background: transparent;
+  font-family: var(--font-ui);
+  font-size: var(--text-support-size);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.glamli-ds .composer textarea:focus { min-height: 84px; }
+.glamli-ds .kbd {
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  padding: 1px 5px;
+}
+
+/* The dataset preview. Hairline row dividers, no zebra striping, mono figures. */
+.glamli-ds .table-wrap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.glamli-ds table.preview {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+}
+.glamli-ds table.preview th,
+.glamli-ds table.preview td {
+  padding: 7px 10px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+.glamli-ds table.preview th {
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+  font-weight: var(--weight-medium);
+}
+.glamli-ds table.preview td { color: var(--ink); }
+.glamli-ds table.preview tbody tr:last-child td { border-bottom: 0; }
+
+/* Mono token for a file name inside a sentence. */
+.glamli-ds .chip {
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+  background: var(--action-soft);
+  color: var(--action-dark);
+  padding: 1px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+/*
+ * The rail keeps .rail-item/.active/.complete as state markers for its test, so
+ * the legacy rules for those names would otherwise repaint it in cream. Inline
+ * DS styles already win on the properties they set; these reset the ones they
+ * do not (hover/disabled backgrounds inherited from the legacy sheet).
+ */
+.glamli-ds .rail-item:hover:not(:disabled) { background: inherit; }
+.glamli-ds .rail-item.complete .rail-num,
+.glamli-ds .rail-item.active .rail-num { background: none; border-color: transparent; }
+
+/*
+ * ---- Stage frame, shared by all five stages ----
+ * Restyled here rather than in the stage files so the four un-migrated stages
+ * inherit a consistent frame under the DS shell instead of a serif/cream one.
+ */
+.glamli-ds .stage-eyebrow {
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--action);
+}
+.glamli-ds h1.stage-title {
+  font-family: var(--font-ui);
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink);
+  margin: var(--space-3) 0 0;
+}
+/*
+ * `max-width: none` is the reason this rule exists. The DS caps every `p` at a
+ * 68ch measure, which shrank the stage lede to 473px inside a 760px column and
+ * forced a third line — at any font size. The measure protects long-form prose;
+ * a two-line stage intro is not that. Lifted here only, not on `p` generally.
+ */
+.glamli-ds .stage-lede {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  margin-top: var(--space-3);
+  margin-bottom: var(--space-5);
+  max-width: none;
+}
+.glamli-ds .card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.glamli-ds .card-pad { padding: var(--gutter-card); }
+
+/*
+ * ---- Upload stage ----
+ * The .upload-* namespace is page-scoped already, so re-skinning it here avoids
+ * rewriting 582 lines of JSX whose structure 50 tests depend on (the hidden file
+ * inputs, the <strong> chip name, the collapsed-body unmount).
+ */
+.glamli-ds .dropzone {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+.glamli-ds .dropzone:hover { border-color: var(--action); background: var(--action-soft); }
+.glamli-ds .upload-dropzone-icon {
+  width: 42px; height: 42px; margin: 0 auto var(--space-3);
+  border-radius: var(--radius-sm); display: grid; place-items: center;
+  background: var(--action-soft); color: var(--action-dark);
+}
+.glamli-ds .upload-dropzone-title {
+  margin: 0 0 var(--space-1);
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-heading);
+}
+/* The 68ch measure on `p` shrink-wraps this line to a left-aligned box inside
+   the centred dropzone, so text-align has nothing to centre against. The
+   measure protects prose; a one-line caption does not need it. */
+.glamli-ds .dropzone p {
+  max-width: none;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+/*
+ * The dropzone's own actions carry the weight of the empty state, so they take
+ * the entry-screen scale. Deliberately scoped to .dropzone rather than .btn —
+ * that class also dresses the rail, topbar, modals and every stage, where the
+ * compact size is correct.
+ */
+.glamli-ds .dropzone .btn-primary {
+  font-size: 18px;
+  line-height: 1.2;
+  min-height: 52px;
+  padding: 10px 22px;
+}
+.glamli-ds .dropzone .btn-link { font-size: 15px; }
+
+.glamli-ds .upload-card { overflow: hidden; }
+.glamli-ds .upload-slot { border-bottom: 1px solid var(--line); }
+.glamli-ds .upload-slot-toggle { padding: 15px 8px 15px 20px; }
+.glamli-ds .upload-slot-toggle:hover { background: var(--paper-sunken); }
+.glamli-ds .upload-slot-title { font-size: var(--text-support-size); color: var(--ink-muted); }
+.glamli-ds .upload-slot-title strong {
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-medium);
+  color: var(--action-dark);
+  background: var(--action-soft);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.glamli-ds .upload-slot-meta { font-size: var(--text-hint-size); color: var(--ink-faint); }
+.glamli-ds .upload-body-note { font-size: var(--text-hint-size); color: var(--ink-faint); }
+.glamli-ds .upload-notes-body {
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  line-height: 1.6;
+}
+
+/* The prompt panel. Action-soft rather than the legacy accent color-mix. */
+.glamli-ds .upload-ask {
+  border-bottom: 1px solid var(--line);
+  background: var(--action-soft);
+  padding: 18px 20px;
+}
+.glamli-ds .upload-ask-heading {
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink);
+}
+.glamli-ds .upload-ask-body {
+  font-size: var(--text-support-size);
+  line-height: var(--leading-body);
+  color: var(--ink-muted);
+}
+
+.glamli-ds .upload-add-row { background: var(--paper-sunken); }
+.glamli-ds .upload-add-copy {
+  font-size: var(--text-support-size);
+  font-weight: var(--weight-semibold);
+  color: var(--ink-muted);
+}
+.glamli-ds .upload-held-toggle { font-size: var(--text-hint-size); color: var(--ink-muted); }
+.glamli-ds .upload-held-toggle:hover { background: var(--paper); }
+.glamli-ds .upload-held-list { background: var(--paper-sunken); border-top: 1px solid var(--line); }
+.glamli-ds .upload-file-row { border-bottom: 1px solid var(--line); }
+.glamli-ds .upload-file-name {
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  color: var(--ink);
+}
+.glamli-ds .upload-file-row.muted .upload-file-name { color: var(--ink-faint); }
+.glamli-ds .upload-file-remove { color: var(--ink-faint); }
+.glamli-ds .upload-file-remove:hover { color: var(--ink); background: var(--paper); }
+/* `flex: 1` so the message stays at the footer's leading edge instead of
+   crowding the button once the footer right-aligns its actions. */
+.glamli-ds .modal-footer .upload-error { flex: 1; }
+.glamli-ds .upload-error { color: var(--danger); font-size: var(--text-hint-size); }
+
+/* Return-visit card. The kit bans display serif, so the verdict line is Source Sans. */
+.glamli-ds .upload-verdict-line {
+  font-family: var(--font-ui);
+  font-size: var(--text-stage-title);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-tight);
+}
+.glamli-ds .upload-facts { color: var(--ink-muted); font-size: var(--text-support-size); }
+.glamli-ds .upload-facts .dot { color: var(--scale-tick); }
+
+.glamli-ds .upload-drop-veil { background: rgba(232, 241, 248, .88); }
+.glamli-ds .upload-drop-veil-inner {
+  border: 2px dashed var(--action);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  font-family: var(--font-ui);
+  font-size: var(--text-stage-title);
+  font-weight: var(--weight-semibold);
+  color: var(--action-dark);
+  box-shadow: var(--shadow);
+}
+.glamli-ds .upload-toast {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-hint-size);
+}
+
+/*
+ * ---- Buttons ----
+ * The legacy .btn family is used by every stage and defined in the shared
+ * sheet. Re-skinned here so migrated surfaces match the DS Button component
+ * without touching a rule four other stages depend on.
+ */
+.glamli-ds .btn {
+  height: auto;
+  min-height: var(--control-height);
+  padding: 8px 16px;
+  gap: var(--space-2);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-ui);
+  font-size: var(--text-support-size);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
+}
+.glamli-ds .btn:hover { background: var(--paper); border-color: var(--ink-faint); }
+.glamli-ds .btn-primary {
+  background: var(--action-bg);
+  border-color: var(--action-bg);
+  color: var(--text-on-action);
+}
+.glamli-ds .btn-primary:hover {
+  background: var(--action-bg-hover);
+  border-color: var(--action-bg-hover);
+}
+.glamli-ds .btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-muted);
+}
+.glamli-ds .btn-ghost:hover { background: var(--paper-sunken); color: var(--ink); }
+.glamli-ds .btn-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--paper);
+}
+.glamli-ds .btn-danger:hover { background: var(--danger-soft); }
+.glamli-ds .btn-sm {
+  min-height: 32px;
+  height: auto;
+  padding: 6px 12px;
+  font-size: var(--text-hint-size);
+  border-radius: var(--radius-sm);
+}
+.glamli-ds .btn-icon {
+  width: 32px; height: 32px; min-height: 0; padding: 0;
+  border-radius: var(--radius-sm);
+}
+.glamli-ds .btn-link {
+  border: 0; background: none; padding: 2px 4px;
+  border-radius: var(--radius-xs);
+  color: var(--text-link);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .btn-link:hover { color: var(--action-dark); background: var(--action-soft); }
+.glamli-ds .btn-link.danger { color: var(--danger); }
+.glamli-ds .btn-link.danger:hover { color: var(--danger); background: var(--danger-soft); }
+
+/* ---- Modal ----
+   Modal.tsx renders inline (no portal), so it sits inside the wrapper and
+   inherits the tokens. If it ever moves to a portal these rules go inert.
+
+   Shared by 13 modals across Setup, Run, Explore and Upload — all inside
+   AppShell, so all inside this wrapper. Restyled together on purpose; nothing
+   outside AppShell uses these names, so /welcome and /dashboard are untouched. */
+.glamli-ds .modal-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+/* The legacy title is Source Serif 4; the kit's never-list rules out a display
+   serif anywhere in the system. */
+.glamli-ds .modal-title {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink);
+}
+.glamli-ds .modal-header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 24px;
+}
+.glamli-ds .modal-body {
+  padding: var(--space-5);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+/*
+ * The margin restores separation the DS base rule removes. `.glamli-ds p`
+ * sets `margin: 0` (the kit relies on flex/grid gaps for rhythm), but these
+ * legacy modal bodies are plain block flow and leaned on the browser default,
+ * so every intro paragraph ended up flush against the option list, checkbox
+ * row or paragraph beneath it — measured at 0px in all four Setup modals.
+ *
+ * Set here rather than on each list so consecutive paragraphs separate too
+ * (GroupColumnModal stacks three). `:last-child` keeps the modal's own bottom
+ * padding from doubling up.
+ */
+.glamli-ds .modal-body p {
+  color: var(--ink-muted);
+  margin-bottom: var(--space-4);
+}
+/* `> *  > p` rather than a bare descendant: this exists to stop the LAST
+   paragraph of a modal body doubling up with the body's own bottom padding.
+   As a plain descendant it also matched paragraphs nested deep inside the
+   content — the final `.model-preset-desc`, which is the last child of its
+   own <label> — and silently ate their bottom margin. */
+.glamli-ds .modal-body > p:last-child,
+.glamli-ds .modal-body > section > p:last-child { margin-bottom: 0; }
+/*
+ * Actions sit at the trailing edge. Safe across all nine footers: Setup's
+ * modals lead with a `.setup-prep-footer-note` at `flex: 1`, which already
+ * absorbs the free space, so flex-end changes nothing there. Upload's optional
+ * error span and Domain's note-less footer are the ones this actually moves.
+ */
+.glamli-ds .modal-footer {
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  padding: 14px 24px;
+  justify-content: flex-end;
+}
+.glamli-ds .modal-footer .btn { font-size: 17px; min-height: 44px; }
+
+/*
+ * ---- Explore subview (/upload/explore) ----
+ *
+ * The `.xp-*` namespace is page-scoped like `.upload-*`, so it is re-skinned by
+ * class name here rather than by rewriting markup. That is not a shortcut: the
+ * feature's 60 tests carry ~38 `document.querySelector(".xp-…")` assertions,
+ * several checking DOM *relationships* (`toContainElement`) and one file
+ * asserting the ABSENCE of classes. Renaming or restructuring would break them.
+ *
+ * The same constraint protects two things worth keeping: `.xp-prev-table` is in
+ * the assistant's RAW_DATA_SELECTORS blocklist (raw participant rows must never
+ * reach the model — and it guards Domain's PredictPreview too), and
+ * ExploreModal's dock behaviour is React context this never touches.
+ *
+ * `.xp-*` is also referenced from outside its own block — ask-mode hovers and
+ * Domain's narrative override `.xp-modal-theorized`/`-grounded`. Adding scoped
+ * rules leaves those intact.
+ */
+
+/* Frame. The legacy .xp-h1 is Source Serif 4, which the kit's never-list rules
+   out; sized to match .stage-title so Explore and Upload read as one system. */
+.glamli-ds .xp-root { color: var(--ink-muted); }
+.glamli-ds .xp-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--action);
+  margin: 0 0 var(--space-3);
+}
+.glamli-ds .xp-eyebrow .mono { font-family: var(--font-data); letter-spacing: normal; }
+.glamli-ds .xp-h1 {
+  font-family: var(--font-ui);
+  font-size: 32px;
+  line-height: 1.1;
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink);
+  margin: 0 0 var(--space-2);
+}
+.glamli-ds .xp-h1 code {
+  font-family: var(--font-data);
+  font-size: 26px;
+  color: var(--action-dark);
+}
+.glamli-ds .xp-sub {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  max-width: none;
+  margin: 0 0 var(--space-5);
+}
+.glamli-ds .xp-section-label {
+  font-family: var(--font-ui);
+  font-size: var(--text-kicker);
+  letter-spacing: var(--tracking-kicker);
+  font-weight: var(--weight-bold);
+  color: var(--action);
+}
+.glamli-ds .explore-note { font-size: 17px; color: var(--ink-muted); }
+
+/* Dataset summary — sage accent block becomes action-soft. */
+.glamli-ds .xp-summary {
+  background: var(--action-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.glamli-ds .xp-summary-title {
+  font-family: var(--font-data);
+  font-size: var(--text-hint-size);
+  color: var(--action-dark);
+}
+.glamli-ds .xp-summary p { font-size: var(--text-support-size); color: var(--ink-muted); }
+
+/* Section headings. Both were Source Serif 4 in the legacy sheet. */
+.glamli-ds .xp-ov-h2 {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink);
+}
+/*
+ * The Relationships tab stacks heatmap / table / box plots as flat siblings —
+ * there is no per-section wrapper, so the heading's own top margin is the only
+ * thing separating one section from the previous section's content. The legacy
+ * sheet did this with `margin: 20px 0 10px`, which `.glamli-ds h1..h4
+ * { margin: 0 }` out-specifies; without it restated here the three sections run
+ * together. More than the legacy 20px because these headings are now 17px and
+ * sit above dense tables.
+ */
+.glamli-ds .xp-tech-body h3 {
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink);
+  margin: 0 0 var(--space-3);
+}
+/*
+ * The gap goes on .xp-tech-head, not the h3 inside it: the head is a flex row
+ * (heading + info button), so a margin on the child stays within the flex box —
+ * it pushes the heading down past the button instead of separating the section
+ * from the table above.
+ */
+.glamli-ds .xp-tech-body > .xp-tech-head { margin-top: var(--space-6); }
+/* The first section follows the lead paragraph, which already spaces it. */
+.glamli-ds .xp-tech-body > .xp-tech-head:first-child { margin-top: 0; }
+/*
+ * The head centres its children, and the h3's bottom margin is part of its flex
+ * box — so the margin pushes the heading's text half its height above the info
+ * button. Move the gap to the head itself so the two line up.
+ */
+.glamli-ds .xp-tech-head { margin-bottom: var(--space-3); }
+.glamli-ds .xp-tech-head h3 { margin-bottom: 0; }
+
+/* Never restyled: the info button still carried the legacy sage-green fill. */
+.glamli-ds .info-chip {
+  background: var(--action-soft);
+  color: var(--action-dark);
+}
+.glamli-ds .info-chip:hover { background: var(--action); color: var(--text-on-action); }
+.glamli-ds .info-chip:focus-visible { outline-color: var(--action); }
+.glamli-ds .xp-ov-narr { font-size: var(--text-support-size); color: var(--ink-muted); }
+.glamli-ds .xp-ov-empty { color: var(--ink-faint); }
+
+/* Overview banner + class-distribution block — sage accent → action-soft. */
+.glamli-ds .xp-banner {
+  background: var(--action-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.glamli-ds .xp-banner-title,
+.glamli-ds .xp-banner p { color: var(--ink-muted); }
+.glamli-ds .xp-ov-class {
+  background: var(--paper-sunken);
+  border-left: var(--border-accent-width) solid var(--action);
+}
+.glamli-ds .xp-rank-name { font-family: var(--font-data); color: var(--ink); }
+.glamli-ds .xp-rank-val { font-family: var(--font-data); color: var(--ink-muted); }
+
+/* Tabs */
+.glamli-ds .xp-tabs { border-bottom: 1px solid var(--line); }
+.glamli-ds .xp-tab { font-size: var(--text-support-size); color: var(--ink-faint); }
+.glamli-ds .xp-tab:hover { color: var(--ink-muted); }
+.glamli-ds .xp-tab.active { color: var(--ink); border-bottom-color: var(--action); }
+.glamli-ds .xp-tab:focus-visible { outline-color: var(--action); }
+
+/* Cards, tiles and chips */
+.glamli-ds .xp-card {
+  background: var(--surface-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+.glamli-ds .xp-card.flagged {
+  border-color: var(--caution);
+  border-left: var(--border-accent-width) solid var(--caution);
+  box-shadow: var(--shadow);
+}
+.glamli-ds .xp-col-name,
+.glamli-ds .xp-col-tile-name,
+.glamli-ds .xp-tile-big {
+  font-family: var(--font-data);
+  color: var(--ink);
+}
+.glamli-ds .xp-finding { font-size: var(--text-support-size); color: var(--ink); }
+.glamli-ds .xp-accent { color: var(--caution); }
+.glamli-ds .xp-idnote { color: var(--ink-faint); font-style: normal; }
+
+.glamli-ds .xp-tile,
+.glamli-ds .xp-col-tile {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  transition: background var(--transition), border-color var(--transition);
+}
+/* The kit allows no scale-ups or lifts on hover — colour is the feedback. */
+.glamli-ds .xp-tile:hover,
+.glamli-ds .xp-col-tile:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--action);
+  background: var(--action-soft);
+}
+.glamli-ds .xp-tile:focus-visible,
+.glamli-ds .xp-col-tile:focus-visible { outline-color: var(--action); }
+.glamli-ds .xp-tile-warn {
+  border-color: var(--caution);
+  background: var(--caution-soft);
+}
+.glamli-ds .xp-tile-warn:hover { border-color: var(--caution); background: var(--caution-soft); }
+.glamli-ds .xp-tile-warn .xp-tile-icon,
+.glamli-ds .xp-tile-warn .xp-tile-big { color: var(--caution-ink); }
+.glamli-ds .xp-tile-ok .xp-tile-icon { color: var(--confirm); }
+.glamli-ds .xp-tile-icon { color: var(--ink-faint); }
+.glamli-ds .xp-tile-small { font-size: var(--text-hint-size); color: var(--ink-faint); }
+
+.glamli-ds .xp-chip {
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  font-weight: var(--weight-semibold);
+}
+.glamli-ds .xp-chip.num,
+.glamli-ds .xp-chip.cat,
+.glamli-ds .xp-chip.id {
+  color: var(--ink-faint);
+  background: var(--paper-sunken);
+  border-color: var(--line);
+}
+.glamli-ds .xp-chip.yn,
+.glamli-ds .xp-chip.flag {
+  color: var(--caution-ink);
+  background: var(--caution-soft);
+  border-color: var(--caution);
+}
+/* The target column is the one thing on the page that carries meaning by fill. */
+.glamli-ds .xp-chip.target {
+  color: var(--paper);
+  background: var(--confirm);
+  border-color: var(--confirm);
+}
+
+/* Bars. One action blue; no colour as decoration. */
+.glamli-ds .xp-bar-lab { font-family: var(--font-data); color: var(--ink-faint); }
+.glamli-ds .xp-bar-track { background: var(--paper-sunken); border-radius: var(--radius-xs); }
+.glamli-ds .xp-bar-fill { background: var(--action); border-radius: var(--radius-xs); }
+.glamli-ds .xp-bar-subset { background: var(--action-dark); }
+.glamli-ds .xp-bar-fill-warn { background: var(--caution); }
+.glamli-ds .xp-bar-val { font-family: var(--font-data); color: var(--ink-muted); }
+
+/*
+ * Correlation heatmap: a tile grid, not a ruled table. Cell fills come from
+ * heatStyle()/heatDiagonalStyle() in explore-stats.ts as inline styles — they
+ * cannot be set here, so this is the frame only. The grid keeps table ARIA
+ * roles, and the row wrappers are `display: contents` so cells participate in
+ * the outer grid directly.
+ */
+.glamli-ds .xp-heat {
+  display: grid;
+  gap: 2px;
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+}
+.glamli-ds .xp-heat-colhd,
+.glamli-ds .xp-heat-rowhd {
+  color: var(--ink-faint);
+  font-size: var(--text-micro);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.glamli-ds .xp-heat-colhd { text-align: center; padding: 4px 0; }
+/* max-content sizes this column to the longest name, so labels are never
+   truncated; the ellipsis is only a fallback for an extreme outlier. */
+.glamli-ds .xp-heat-rowhd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: var(--space-2);
+  max-width: 180px;
+}
+.glamli-ds .xp-heat-cell {
+  height: 40px;
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.glamli-ds .xp-heat-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  font-size: var(--text-hint-size);
+  color: var(--ink-faint);
+}
+.glamli-ds .xp-heat-legend-bar {
+  flex: 1;
+  max-width: 220px;
+  height: 10px;
+  border-radius: 5px;
+  display: flex;
+  overflow: hidden;
+}
+.glamli-ds .xp-heat-legend-bar > div { flex: 1; }
+
+/* Box plot + heatmap */
+.glamli-ds .xp-box-axis { background: var(--line); }
+.glamli-ds .xp-box-whisk { background: var(--scale-tick); }
+.glamli-ds .xp-box-iqr { background: var(--action-soft); border-color: var(--action); }
+.glamli-ds .xp-box-med { background: var(--action-dark); }
+.glamli-ds .xp-box-out { background: var(--caution); }
+.glamli-ds .xp-box-name { font-family: var(--font-data); color: var(--ink-muted); }
+
+/* Technical view */
+.glamli-ds .xp-tech {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+/* The legacy 6px top left the first section's heading tight against the divider
+   above it; even padding gives the block the same breathing room on all sides. */
+.glamli-ds .xp-tech-body {
+  padding: 22px 20px 22px;
+  border-top: 1px solid var(--line);
+}
+.glamli-ds .xp-tech-table { font-family: var(--font-data); font-size: var(--text-micro); }
+.glamli-ds .xp-tech-table th,
+.glamli-ds .xp-tech-table td { border-bottom: 1px solid var(--line); }
+.glamli-ds .xp-hint { color: var(--ink-faint); font-size: var(--text-hint-size); }
+
+/*
+ * Preview table. `.xp-prev-table` is a privacy-blocklist selector — restyled,
+ * never renamed. Hairline dividers, no zebra striping, data face throughout.
+ */
+.glamli-ds .xp-prev-tablewrap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.glamli-ds .xp-prev-table {
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  font-variant-numeric: tabular-nums;
+}
+.glamli-ds .xp-prev-table th,
+.glamli-ds .xp-prev-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 10px;
+}
+.glamli-ds .xp-prev-table thead th {
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+  font-weight: var(--weight-medium);
+}
+.glamli-ds .xp-prev-table th.highlight { color: var(--action-dark); background: var(--action-soft); }
+.glamli-ds .xp-prev-rowhd { color: var(--ink-faint); }
+/*
+ * The legacy sheet paints these cells with raw #f97316 / #9a3412 — an orange in
+ * exactly the family the kit's never-list excludes. Caution amber is the token
+ * that already means "needs attention", so the signal survives on-palette.
+ */
+.glamli-ds td.xp-cell-outl {
+  background: var(--caution-soft);
+  color: var(--caution-ink) !important;
+  font-weight: var(--weight-medium);
+}
+.glamli-ds td.xp-cell-miss { background: var(--paper-sunken); color: var(--ink-faint); }
+
+/* Explore's private modal shell, matched to the shared .modal-* already done. */
+.glamli-ds .xp-modal {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+.glamli-ds .xp-modal-title {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink);
+}
+.glamli-ds .xp-modal-title.mono { font-family: var(--font-data); }
+.glamli-ds .xp-modal-eyebrow,
+.glamli-ds .modal-eyebrow {
+  font-family: var(--font-ui);
+  font-size: var(--text-kicker);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-kicker);
+  text-transform: uppercase;
+  color: var(--action);
+}
+.glamli-ds .xp-modal-body { font-size: 17px; line-height: 1.55; color: var(--ink-muted); }
+/* Matches the shared .modal-body scale: the two modal systems sit side by side
+   in this app, so their readable content has to agree, not just their chrome. */
+/*
+ * `max-width: none` for the same reason as `.stage-lede` and `.xp-sub`: the DS
+ * caps every `p` at a 68ch measure, which here resolves to ~728px. In the wide
+ * column modal (`.xp-modal--xwide`, min(92vw, 960px)) that left the paragraph
+ * at 714px inside 898px of available width — a fifth of the modal unused, with
+ * the text wrapping early against a visibly empty right edge.
+ *
+ * The measure protects long-form prose. This is a caption-length interpretation
+ * sitting in a dialog the user opened to inspect one column, and it reads
+ * against the full-width table and controls beneath it, so it should span the
+ * same width they do. In the narrow 560px modal the cap never bound (449px), so
+ * nothing changes there.
+ */
+/* `p.` rather than a bare class so the margin survives `.glamli-ds p { margin: 0 }`,
+   which is 0-1-1 and would otherwise out-specify it. See the paragraph-margin
+   block at the end of this file. */
+.glamli-ds p.xp-modal-description {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  max-width: none;
+  margin: 0 0 16px;
+}
+/* The legacy 10px sits below --text-micro, the smallest size the kit defines. */
+.glamli-ds .xp-modal-source-label {
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--ink-faint);
+}
+
+/*
+ * The AI-interpretation callout, styled after the kit's LimitationsCard — a 3px
+ * caution-amber left edge on paper, square on that edge. The readme calls this
+ * "the one structural accent" in the system and reserves it for naming what a
+ * result does not cover; an unverified interpretation is the same claim.
+ *
+ * The legacy rule hedged with a sage-green edge and italic body text. The kit
+ * hedges through structure and wording instead, and italic at low contrast only
+ * makes the sentence harder to read — the wrong trade for a line the user is
+ * being asked to judge.
+ *
+ * Also reaches Domain's ColumnDetailModal, which shares the class and already
+ * renders inside this wrapper. Domain's `.dom-detail-narrative` margin
+ * overrides in the legacy sheet still apply on top; the margins are left alone
+ * here so that keeps working.
+ */
+/*
+ * The column card is stripped of its own border and shadow inside the modal so
+ * it doesn't read as a card-in-a-card. The legacy rule also flattens its padding
+ * to `4px 0 0` and zeroes the margin, so the finding sat 5px from the top and
+ * the distribution bars ran flush to the left, right and bottom edges. Give the
+ * block uniform breathing room; the border/shadow stripping still applies.
+ */
+.glamli-ds .xp-modal-cardwrap .xp-card { padding: var(--space-3); }
+
+.glamli-ds .xp-modal-theorized {
+  padding: 14px 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: var(--border-accent-width) solid var(--caution);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--ink-muted);
+}
+.glamli-ds .xp-modal-theorized .xp-modal-description {
+  font-style: normal;
+  color: var(--ink-muted);
+}
+.glamli-ds .xp-modal-theorized .xp-modal-source-label {
+  font-family: var(--font-ui);
+  font-size: var(--text-micro);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  color: var(--caution-ink);
+}
+.glamli-ds .xp-modal-rule { border: 0; border-top: 1px solid var(--line); }
+.glamli-ds .xp-modal-close { color: var(--ink-faint); }
+.glamli-ds .xp-modal-close:hover { color: var(--ink); }
+.glamli-ds .xp-modal-dot { background: var(--action); }
+
+/* Pills */
+.glamli-ds .xp-pill {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .xp-pill:hover { border-color: var(--action); background: var(--action-soft); color: var(--ink); }
+/* The pressed state was sage-on-cream, including a hardcoded #fbf9f4. */
+.glamli-ds .xp-pill:active {
+  background: var(--action);
+  color: var(--paper);
+  border-color: var(--action);
+}
+.glamli-ds .xp-pill:focus-visible { outline-color: var(--action); }
+.glamli-ds .xp-pills-label { color: var(--ink-faint); font-size: var(--text-hint-size); }
+/* The separator above the pill row was the last tan hairline on this surface.
+   Now that /run adopts this block too, it renders on four stages. */
+.glamli-ds .xp-pills-wrap { border-top: 1px solid var(--line); }
+
+/*
+ * ---- Familiarity step (upload modal + explore) ----
+ *
+ * FamiliarityStep.tsx dresses itself in classes it does not own: `.small` and
+ * `.muted` are global utilities used in 13+ files, and `.dom-detail-fieldlabel`
+ * / `.dom-detail-description` are borrowed from the Domain column modal, whose
+ * textarea auto-grows via JS and depends on `resize:none; overflow:hidden`.
+ *
+ * So none of those class names are touched. Everything below is anchored to
+ * markup unique to this component — the radio group's `name` and the note's
+ * `id` — which leaves Domain and every `.small` in the app alone.
+ */
+.glamli-ds fieldset:has(input[name="overall-familiarity"]) legend {
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: var(--weight-semibold);
+  color: var(--ink);
+  margin-bottom: var(--space-3);
+}
+/* Selectable rows, matching the RadioGroup on /welcome. */
+.glamli-ds label:has(input[name="overall-familiarity"]) {
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 12px 14px;
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.glamli-ds label:has(input[name="overall-familiarity"]:checked) {
+  border-color: var(--action);
+  background: var(--surface-selected);
+  color: var(--ink);
+}
+.glamli-ds input[name="overall-familiarity"] {
+  margin-top: 3px;
+  accent-color: var(--action);
+}
+
+/* The optional note. Sentence case, not the borrowed uppercase Domain label —
+   the kit reserves uppercase + wide tracking for card kickers.
+   The compound `.dom-detail-fieldlabel` is NOT redundant: this element carries
+   that class too, and `label[for=…]` is 0-1-1 — the SAME specificity as the
+   Domain rule that now sets a 12px size. Without the extra class here, source
+   order alone decides, and the Domain rule (declared earlier in this file, but
+   only by accident of layout) would be one reorder away from silently shrinking
+   this label to 12px. Measured: it drops to 13px without the guard. */
+.glamli-ds label[for="familiarity-note"],
+.glamli-ds label[for="familiarity-note"].dom-detail-fieldlabel {
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: var(--weight-semibold);
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--ink);
+  margin: 0 0 var(--space-2);
+}
+.glamli-ds textarea#familiarity-note {
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.45;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  outline: none;
+}
+.glamli-ds textarea#familiarity-note:focus {
+  border-color: var(--action);
+  box-shadow: var(--focus-ring-inset);
+}
+.glamli-ds textarea#familiarity-note::placeholder { color: var(--ink-faint); }
+
+.glamli-ds code,
+.glamli-ds .data { font-family: var(--font-data); font-size: .92em; }
+/*
+ * `.mono` is the app's own data-face utility and was the last holdout on the
+ * legacy face: `code` and `.data` moved to IBM Plex when the kit's base layer
+ * was ported, but the bare class still resolved to JetBrains Mono at 79 render
+ * sites across five features — leaderboard model names, column chips, figures.
+ *
+ * Size is deliberately NOT set here. `.mono` is composed onto elements that
+ * already declare their own (`.rr-row-score`, `.dom-summary-row .val.mono`),
+ * and the `.92em` above is a `code`-specific correction that would compound.
+ *
+ * No reflow: the two faces have identical advance widths — "Baseline
+ * (most-frequent)" measures 187.2px in both, against a 129.6px generic fallback.
+ */
+.glamli-ds .mono { font-family: var(--font-data); }
+
+.glamli-ds a { color: var(--text-link); }
+.glamli-ds a:hover { color: var(--action-dark); }
+
+/* Unscoped, this would change the focus ring on every control in the app. */
+.glamli-ds :focus-visible { outline: 3px solid rgba(14, 98, 168, .4); outline-offset: 2px; }
+
+/* The kit applies this to a bare `*` with !important, which would beat every
+   transition in the global sheet. Scoped to the wrapper's subtree. */
+@media (prefers-reduced-motion: reduce) {
+  .glamli-ds *,
+  .glamli-ds *::before,
+  .glamli-ds *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   Domain stage (/domain) — legacy re-skin
+   ==========================================================================
+
+   Stage 2 renders inside this wrapper already (AppShell wraps the <Outlet/>),
+   so it inherits the migrated buttons, cards, stage headings, `.xp-prev-table`
+   and modal chrome. What it did NOT inherit is its own palette: all 132
+   `dom-*` rules in the legacy sheet are written against legacy variable names
+   — `--accent`, `--surface-2`, `--border`, `--text-2`, `--warn`, `--radius-lg`
+   — and 16 of those 18 names are never redefined here. Custom properties
+   inherit, so the wrapper passed them straight through and Domain kept
+   rendering cream/sage inside DS chrome.
+
+   Re-skinned by class name rather than by rewriting markup, for two reasons
+   that are both hard constraints:
+
+     1. 79 class-coupled assertions across 29 classes. DomainStage.test.tsx
+        asserts compound descendant selectors that encode the DOM hierarchy
+        (`.dom-topline .dom-topline-extra .dom-preview-inner`), and
+        ColumnDetailModal.test.tsx needs `.dom-detail-narrative` and
+        `.dom-detail-warn` on the SAME node.
+     2. askTargetParity.test.ts reads styles.css FROM DISK and requires every
+        ASK_TARGET_SELECTOR entry — `.dom-chip`, `.dom-summary-row` among them
+        — to carry a matching `.ask-mode …:hover` outline rule there. It
+        enforces class-name parity, not colour, so re-skinning is safe and
+        renaming would not be.
+
+   Token mapping: --accent → --action (interactive) or --confirm (done), by
+   role; --accent-soft/-ink → --action-soft/--action-dark; --surface/-2 →
+   --paper/--paper-sunken; --border → --line; --text-1/-2/-3 →
+   --ink/--ink-muted/--ink-faint; --warn and the clay literals → --caution*;
+   --radius 10px/--radius-lg 14px → --radius-sm 8px/--radius-md 12px.
+
+   The ask-mode hover outline (styles.css:426) is still sage. It is app-wide
+   rather than Domain-specific, and the parity test parses that exact rule
+   group, so it is left for its own pass.
+   -------------------------------------------------------------------------- */
+
+/* ---- Layout ---- */
+.glamli-ds .dom-page { gap: var(--space-5); }
+.glamli-ds .dom-split { gap: var(--space-5); margin-top: var(--space-5); }
+.glamli-ds .dom-cards { gap: var(--space-3); }
+
+/* Dashed rules read as "illustrative" on this screen — that meaning is owned by
+   .dom-example. The flow divider is structure, so it takes a solid hairline. */
+.glamli-ds .dom-flow-divider {
+  color: var(--ink-muted);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .dom-flow-divider::before,
+.glamli-ds .dom-flow-divider::after { border-top: 1px solid var(--line); }
+.glamli-ds .dom-flow-divider svg { color: var(--ink-faint); }
+
+/* ---- Status pill ----
+   `.pill` is a shared utility (Setup, Upload and Domain all use it), and
+   Domain's topline shows the `.good` variant, so it is in scope here. Its
+   `.good`/`.warn` variants were sage and clay. Scoping it also corrects the
+   already-migrated /upload FileCard; Setup keeps its own legacy rendering
+   until that stage is migrated, exactly as before. */
+.glamli-ds .pill {
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+  font-weight: var(--weight-medium);
+  /* Legacy 100px. Despite the class name this is a status badge, which the kit
+     classes as a chip/tag at --radius-xs; --radius-pill is rail steps only.
+     Left alone during the /domain pass — corrected here, where Setup renders
+     it on every settings row and in four modals. */
+  border-radius: var(--radius-xs);
+  /* Legacy 11.5px, below the kit's 12px floor and inconsistent with the badges
+     it sits beside on Setup's settings rows (.setup-statuspill and
+     .setup-typecard-count are both 12px). 13px rather than 12 because this one
+     carries sentence text — "Recommended" — not a numeral. */
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .pill.good { background: var(--confirm-soft); color: var(--confirm); }
+.glamli-ds .pill.warn { background: var(--caution-soft); color: var(--caution-ink); }
+
+/* ---- Topline: the framing card ---- */
+.glamli-ds .dom-topline {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+}
+.glamli-ds .dom-topline-extra { border-top: 1px solid var(--line); }
+
+/* ---- Predict preview ---- */
+.glamli-ds .dom-preview-goal > svg { color: var(--action); }
+/* The lead sentence of the preview, so it matches .xp-modal-description's 17px
+   rather than sitting at an off-scale 15. */
+.glamli-ds .dom-preview-goal-text {
+  color: var(--ink);
+  font-size: 17px;
+}
+.glamli-ds .dom-preview-goal-sub { color: var(--ink-muted); }
+
+/* The target column name as a data token: mono on action-soft, matching the
+   kit's ColumnChip name badge. Scoped to `.mono`/`code` exactly as the legacy
+   rule is, so the inline value list (plain <strong>) stays bold text. */
+.glamli-ds .dom-preview-goal-text strong.mono,
+.glamli-ds .dom-preview-goal-sub code {
+  font-family: var(--font-data);
+  color: var(--action-dark);
+  background: var(--action-soft);
+  border-radius: var(--radius-xs);
+  font-weight: var(--weight-medium);
+}
+.glamli-ds .dom-preview-values-btn {
+  text-decoration: underline dotted color-mix(in srgb, var(--action) 60%, transparent);
+}
+.glamli-ds .dom-preview-values-btn:hover { text-decoration-color: var(--action); }
+/* Domain-owned focus rings move to the action ramp. The shared `.ask-mode
+   …:hover` outline is deliberately NOT here — it is app-wide, and
+   askTargetParity.test.ts parses that exact rule group in the legacy sheet. */
+.glamli-ds .dom-preview-values-btn:focus-visible { outline-color: var(--action); }
+.glamli-ds .dom-preview-cell-more {
+  color: var(--ink-faint) !important;
+  border-left: 1px solid var(--line) !important;
+  border-right: 1px solid var(--line) !important;
+}
+
+/* ---- Worked example ----
+   Stays dashed and sunken: that is what marks it as an illustration rather
+   than a form, and the never-list bans decoration, not meaning. Only the
+   palette moves. */
+.glamli-ds .dom-example {
+  background: var(--paper-sunken);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+}
+.glamli-ds .dom-example-badge {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-micro);
+}
+.glamli-ds .dom-example-badge svg { color: var(--ink-faint); }
+
+/* The target column, blank → predicting → filled. Action blue carries the
+   "this is the answer" thread; the blank state is the same well, unfilled. */
+.glamli-ds .dom-preview-th-target {
+  color: var(--action-dark) !important;
+  background: var(--action-soft) !important;
+}
+.glamli-ds .dom-preview-cell-blank {
+  font-family: var(--font-data);
+  background: var(--action-soft);
+  color: var(--ink-faint);
+}
+.glamli-ds .dom-preview-cell-filled,
+.glamli-ds .dom-preview-cell-new {
+  font-family: var(--font-data);
+  font-weight: var(--weight-medium);
+  background: var(--action-soft);
+  color: var(--action-dark);
+}
+.glamli-ds .dom-preview-cell-predicting {
+  background: var(--action-soft) !important;
+  color: var(--action-dark) !important;
+}
+
+/* ---- Column chips ----
+   The 999px pill was a real violation: --radius-pill is reserved for the
+   progress rail. Chips take --radius-xs, per the kit's ColumnChip. */
+.glamli-ds .dom-chip-grid {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  gap: var(--space-2);
+}
+.glamli-ds .dom-col-section-label {
+  color: var(--ink-faint);
+  letter-spacing: var(--tracking-eyebrow);
+  font-size: var(--text-micro);
+}
+.glamli-ds .dom-col-section-divider { border-top: 1px solid var(--line); }
+.glamli-ds .dom-chip {
+  font-family: var(--font-data);
+  border-radius: var(--radius-xs);
+  background: var(--action-soft);
+  color: var(--action-dark);
+  border: 1px solid transparent;
+  transition: border-color var(--transition), background var(--transition);
+}
+.glamli-ds .dom-chip:hover { border-color: var(--action); }
+.glamli-ds .dom-chip:focus-visible { outline-color: var(--action); }
+/* A leakage-flagged input is a caution, not the neutral action tint. */
+.glamli-ds .dom-chip.is-warn {
+  background: var(--caution-soft);
+  color: var(--caution-ink);
+}
+/* Excluded keeps the line-through — it is the state's whole signal — and
+   de-emphasises onto paper. */
+.glamli-ds .dom-chip.is-excluded {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink-faint);
+  text-decoration-color: var(--ink-faint);
+}
+.glamli-ds .dom-chip.is-excluded:hover { border-color: var(--ink-faint); }
+
+/* ---- Target card ----
+   The inverse chip (dark fill, light text) is kept: it is what visually links
+   the target to itself across the page. Sage → action. */
+.glamli-ds .dom-target-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-5);
+  gap: var(--space-3);
+}
+.glamli-ds .dom-target-chip {
+  font-family: var(--font-data);
+  border-radius: var(--radius-xs);
+  background: var(--action);
+  color: var(--paper);
+}
+.glamli-ds .dom-target-chip:focus-visible { outline-color: var(--action); }
+.glamli-ds .dom-target-type {
+  color: var(--ink-faint);
+  letter-spacing: var(--tracking-eyebrow);
+  font-size: var(--text-micro);
+}
+.glamli-ds .dom-target-caption { color: var(--ink-muted); }
+
+/* ---- Summary rail ----
+   The legacy rule tints this sage via the compound `.setup-plan.dom-rail-card`,
+   so the override keeps both classes to out-specify it. Colour as decoration is
+   a defect here: the rail earns its emphasis from position and its kicker.
+
+   CORRECTION: an earlier version of this comment claimed the compound also kept
+   "Setup's own untinted `.setup-plan` out of range". That was wrong. The rail is
+   ONE component (setup/ReviewSidebar.tsx), and Setup's supervised branch
+   (PlanSidebar.tsx:127) passes `className="dom-rail-card"` itself — so these
+   rules were already styling Setup's main rail, while its clustering and
+   loading branches fell through to the legacy tan. The base `.setup-plan` is
+   now scoped in the Setup block below, so all three branches agree. */
+.glamli-ds .setup-plan.dom-rail-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.glamli-ds .dom-rail-card .setup-plan-actions {
+  background: var(--paper);
+  border-top-color: var(--line);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+.glamli-ds .dom-summary-eyebrow {
+  font-size: var(--text-kicker);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-kicker);
+  color: var(--action);
+}
+/* Off the display serif — the never list bans it for headings outright. */
+.glamli-ds .dom-summary-title {
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink);
+}
+.glamli-ds .dom-summary-title strong {
+  font-family: var(--font-data);
+  background: var(--action-soft);
+  color: var(--action-dark);
+  border-radius: var(--radius-xs);
+}
+/* Body and rows were sage-ink because the whole card used to be sage-tinted.
+   On paper they are ordinary body copy. The row rule derives its hairline from
+   `--accent-ink` via color-mix, so it needs restating, not just recolouring. */
+/* 13.5px legacy, in the same rail as .dom-summary-row at 13 and
+   .dom-summary-title at 17 — and that rail renders on /setup as well. */
+.glamli-ds .dom-summary-body {
+  color: var(--ink-muted);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .dom-summary-body strong { color: var(--ink); }
+.glamli-ds .dom-summary-row {
+  color: var(--ink-muted);
+  border-top: 1px solid var(--line);
+}
+.glamli-ds .dom-summary-row .val { color: var(--ink); font-weight: var(--weight-semibold); }
+/* The target value is the same inverse chip as .dom-target-chip, so the column
+   reads consistently between the rail and the page. */
+.glamli-ds .dom-summary-row .val.mono {
+  font-family: var(--font-data);
+  background: var(--action);
+  color: var(--paper);
+  border-radius: var(--radius-xs);
+}
+
+/* ---- Detail modal body ---- */
+.glamli-ds .dom-detail-chip {
+  font-family: var(--font-data);
+  border-radius: var(--radius-xs);
+  background: var(--action-soft);
+  color: var(--action-dark);
+}
+.glamli-ds .dom-detail-type {
+  color: var(--ink-faint);
+  letter-spacing: var(--tracking-eyebrow);
+}
+/*
+ * Type scale. The colour pass left every size legacy, so this modal's body ran
+ * at 11.5-13px while the shared `.xp-modal-description` beside it — and the
+ * whole Explore/familiarity modal — ran at 17px. Prose and the textarea match
+ * that 17px; controls, tables and captions land on 13/14px, since this modal is
+ * far denser than Explore's (a textarea, option controls, a distribution strip
+ * and a five-column table). Nothing is left below 12px, the kit's floor.
+ */
+.glamli-ds .dom-detail-exclude { color: var(--ink); font-size: var(--text-support-size); }
+.glamli-ds .dom-detail-exclude input { accent-color: var(--action); }
+/* A leak warning should not be the smallest text in the modal. */
+.glamli-ds .dom-detail-warn-head { color: var(--danger); font-size: var(--text-support-size); }
+.glamli-ds .dom-detail-primer-text {
+  color: var(--ink-muted);
+  font-size: var(--text-support-size);
+}
+.glamli-ds .dom-detail-type { font-size: var(--text-micro); }
+/* Separator only — the margins above it are load-bearing for the grounded/
+   theorized pair inside (styles.css:584-587), so they stay untouched. */
+.glamli-ds .dom-detail-narrative { border-top-color: var(--line); }
+/* FamiliarityStep (upload modal) borrows this class and `.dom-detail-description`,
+   whose textarea auto-grows via JS and depends on `resize:none; overflow:hidden` —
+   so still nothing structural here. The size IS safe to set, but note that the
+   familiarity label's own rule is `label[for=…]` at 0-1-1, the SAME specificity
+   as this one, so source order alone would let this win. It is pinned with a
+   compound selector down in the familiarity block. */
+.glamli-ds .dom-detail-fieldlabel {
+  color: var(--ink-faint);
+  letter-spacing: var(--tracking-eyebrow);
+  font-size: var(--text-micro);
+}
+/* Same shared-class caution: paint, radius and size only, never resize/overflow.
+   The focus ring matches TextField/TextArea's inset ring rather than the sage one. */
+.glamli-ds .dom-detail-description {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 17px;
+}
+.glamli-ds .dom-detail-description::placeholder { color: var(--ink-faint); }
+.glamli-ds .dom-detail-description:focus-visible {
+  border-color: var(--action);
+  box-shadow: var(--focus-ring-inset);
+}
+
+/* ---- Type-override options ----
+   The label's `min-width` and the hint/check indent are coupled: the legacy
+   sheet hardcodes `margin-left: 122px` to sit under the control column, which
+   is the label's 110px min-width plus the row's 12px gap. Raising the label to
+   14px pushes its natural width to 118px ("Number of groups"), which would
+   leave the hint and checkbox 9px adrift. So the min-width goes to 120px and
+   both indents move to 132px, keeping the column aligned.
+   `.dom-opt-label-wide` stays 170px — "Merge values below" is 129px at 14px. */
+.glamli-ds .dom-opt-label {
+  color: var(--ink-muted);
+  font-size: var(--text-support-size);
+  min-width: 120px;
+}
+/* Restated because the legacy `.dom-opt-label-wide` is a bare class (0-1-0) and
+   the scoped rule above is 0-2-0 — without this, the wide variant collapses to
+   120px. "Merge values below" needs 129px at 14px, so 170px still holds. */
+.glamli-ds .dom-opt-label-wide { min-width: 170px; }
+.glamli-ds .dom-opt-hint,
+.glamli-ds .dom-opt-check { margin-left: 132px; }
+.glamli-ds .dom-opt-slider { accent-color: var(--action); }
+.glamli-ds .dom-opt-value { color: var(--ink); font-weight: var(--weight-medium); }
+.glamli-ds .dom-opt-hint { color: var(--ink-faint); font-size: var(--text-hint-size); }
+.glamli-ds .dom-opt-segbtn {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  font-size: var(--text-hint-size);
+  transition: border-color var(--transition), background var(--transition);
+}
+.glamli-ds .dom-opt-segbtn:hover { border-color: var(--action); }
+.glamli-ds .dom-opt-segbtn.is-on {
+  border-color: var(--action);
+  background: var(--action-soft);
+  color: var(--action-dark);
+}
+.glamli-ds .dom-opt-check { color: var(--ink-muted); font-size: var(--text-support-size); }
+.glamli-ds .dom-opt-check input { accent-color: var(--action); }
+.glamli-ds .dom-opt-caption { color: var(--ink-faint); font-size: var(--text-hint-size); }
+
+/* ---- "Your data" strip ---- */
+.glamli-ds .dom-strip-note { color: var(--ink-faint); font-size: var(--text-hint-size); }
+.glamli-ds .dom-strip-axis { color: var(--ink-faint); font-size: var(--text-micro); }
+/* SVG stroke/fill, so both are invisible to a colour audit reading
+   background/border/color. The label was 9px — well under the kit's floor. */
+.glamli-ds .dom-strip-cut { stroke: var(--action); }
+.glamli-ds .dom-strip-cutlabel { fill: var(--ink-faint); font-size: var(--text-micro); }
+.glamli-ds .dom-strip-stats { color: var(--ink-muted); font-size: var(--text-hint-size); }
+.glamli-ds .dom-strip-stats b { color: var(--ink); font-weight: var(--weight-semibold); }
+.glamli-ds .dom-strip-placeholder,
+.glamli-ds .dom-strip-skeleton {
+  background: var(--paper-sunken);
+  border-radius: var(--radius-sm);
+}
+/* The placeholder also carries its own dashed border and warm-grey text. */
+.glamli-ds .dom-strip-placeholder {
+  border-color: var(--line-strong);
+  color: var(--ink-faint);
+  font-size: var(--text-hint-size);
+}
+
+/* ---- Bin / value preview tables ----
+   Same treatment as Explore's outlier bars: one action-blue magnitude bar on a
+   sunken track, figures in the data face. */
+/* Sizes as well as colour here. The table ran at 13px with 10.5px headers; it
+   sits inside `.xp-modal--xwide` (min(92vw, 960px)), which measures with room to
+   spare at 14px — rows actually get shorter, since the cells stop wrapping. */
+.glamli-ds .bin-preview table { font-size: var(--text-support-size); }
+.glamli-ds .bin-preview-lead {
+  color: var(--ink-muted);
+  font-size: var(--text-support-size);
+}
+.glamli-ds .bin-preview-lead strong { color: var(--ink); font-weight: var(--weight-semibold); }
+/* Keeps its dashed rule — dashed encodes "estimated" on these tables (see
+   binPreview.ts) — but off the tan hairline. */
+.glamli-ds .bin-preview-note {
+  color: var(--ink-faint);
+  border-top-color: var(--line);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .bp-num,
+.glamli-ds .bp-range,
+.glamli-ds .bp-count { font-family: var(--font-data); }
+.glamli-ds .bp-share-track {
+  background: var(--paper-sunken);
+  border-radius: var(--radius-xs);
+}
+.glamli-ds .bp-share-bar {
+  background: var(--action);
+  border-radius: var(--radius-xs);
+}
+.glamli-ds .bp-share-pct {
+  color: var(--ink-faint);
+  font-family: var(--font-data);
+  font-size: var(--text-hint-size);
+}
+
+/* The table's own chrome. These legacy rules are all `.bin-preview <desc>`, so
+   the overrides need the same descendant shape to out-specify them — a bare
+   `.bp-status` loses to `.bin-preview .bp-status` on specificity. */
+.glamli-ds .bin-preview thead th {
+  color: var(--ink-faint);
+  letter-spacing: var(--tracking-eyebrow);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-micro);
+}
+.glamli-ds .bin-preview tbody td { border-bottom: 1px solid var(--line); }
+.glamli-ds .bin-preview tbody tr:hover {
+  background: color-mix(in srgb, var(--action) 7%, transparent);
+}
+.glamli-ds .bin-preview .bp-group { color: var(--ink-faint); font-size: var(--text-hint-size); }
+.glamli-ds .bin-preview .bp-range { color: var(--ink); }
+.glamli-ds .bin-preview .bp-count { color: var(--ink-muted); }
+.glamli-ds .bin-preview .bp-collapse td {
+  color: var(--ink-faint);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .bin-preview .bp-collapse button:hover { color: var(--ink-muted); }
+.glamli-ds .bin-preview .bp-collapse button:focus-visible { outline-color: var(--action); }
+.glamli-ds .bin-preview .bp-status { color: var(--ink-faint); font-size: var(--text-hint-size); }
+/* Merged rows were `--warning`/#c9922f — an amber outside the DS ramp. */
+.glamli-ds .bin-preview .bp-status-merged { color: var(--caution-ink); }
+.glamli-ds .bin-preview tbody tr.bp-row-merged .bp-range { color: var(--ink-faint); }
+.glamli-ds .bp-share-bar.is-merged { background: var(--caution); }
+.glamli-ds .bin-preview tbody tr.bp-row-total td {
+  border-top: 1px solid var(--line-strong);
+  color: var(--ink-muted);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---- Conditional note: severity carries the kind of claim ----
+   Already DS-shaped as three tiers; only the palette moves off sage/clay. */
+.glamli-ds .dom-note {
+  border-radius: var(--radius-sm);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .dom-note-info {
+  background: var(--action-soft);
+  color: var(--action-dark);
+}
+.glamli-ds .dom-note-warn {
+  background: var(--caution-soft);
+  color: var(--caution-ink);
+}
+.glamli-ds .dom-note-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ==========================================================================
+   Setup stage (/setup) — legacy re-skin
+   ==========================================================================
+
+   Stage 3. Same root cause as Domain: 99 `setup-*` rules (plus 24 `model-*`
+   and the shared `.modal-suggest-*`) written against legacy variable NAMES
+   this layer never redefines, so the wrapper passed them through and Setup
+   kept rendering cream and sage inside DS chrome. Measured before this block:
+   132 banned-colour hits across 88 classes, 3 radii at 14px, 3 display-serif
+   headings, 25 off-scale font sizes.
+
+   Much of Setup was already correct by inheritance — `.btn`, `.card`, `.pill`,
+   the stage headings, `code`/`.data`, and the shared <Modal> chrome, which
+   matters because six of Setup's seven modals use <Modal> rather than
+   ExploreModal. Only their bodies were legacy.
+
+   CSS-only. Setup's own tests are far less class-coupled than Domain's (2
+   assertions), but both are structural and must survive: `.pill.good` stays a
+   descendant of the row <button> (SetupStage.test.tsx:74), and exactly one
+   `.setup-pipeline-card` exists in the render (stages.render.test.tsx:76).
+   Separately, `.setup-step-main` and `.setup-settings-row` must remain real
+   <button>s — that is the ONLY reason Setup is point-and-ask targetable, via
+   the generic `button` entry in ASK_TARGET_SELECTOR.
+
+   Beyond the usual mapping, two legacy tokens appear here for the first time:
+   `--bg-elev` (#fbf9f4, the banned cream) → `--paper-sunken`, and
+   `--shadow-sm` → the kit's single `--shadow`.
+   -------------------------------------------------------------------------- */
+
+/* ---- Layout ---- */
+.glamli-ds .setup-split { gap: var(--space-5); margin-top: var(--space-5); }
+.glamli-ds .setup-main { gap: var(--space-5); }
+
+/* ---- The plan rail ----
+   ONE component (setup/ReviewSidebar.tsx) with three branches. The supervised
+   branch adds `dom-rail-card` (PlanSidebar.tsx:127); clustering and loading do
+   not. Scoping only the compound during the Domain pass left those two on the
+   legacy tan/14px while the supervised rail went DS — the same component
+   rendering two ways. These base rules close that gap; the compound above
+   still wins where it applies and now agrees with them. */
+.glamli-ds .setup-plan {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+.glamli-ds .setup-plan-scroll { padding: var(--space-4) var(--space-4) 10px; }
+/* The pinned footer. Background and rounded bottom corners belong on the base
+   class, not on the `.dom-rail-card` compound above — keyed there, the
+   clustering and loading rails got a transparent, square-cornered footer while
+   the supervised one was white and rounded. */
+.glamli-ds .setup-plan-actions {
+  border-top: 1px solid var(--line);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--paper);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+.glamli-ds .setup-plan-body { color: var(--ink-muted); font-size: var(--text-support-size); }
+.glamli-ds .setup-plan-body strong,
+.glamli-ds .setup-plan-body .mono { color: var(--ink); }
+.glamli-ds .setup-confirm-error {
+  color: var(--caution-ink);
+  font-size: var(--text-hint-size);
+}
+
+/* ---- Pipeline card ---- */
+.glamli-ds .setup-pipeline-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  padding: var(--space-5);
+}
+/* Off the display serif — the never list bans it for headings outright. */
+.glamli-ds .setup-pipeline-title {
+  font-family: var(--font-ui);
+  font-size: var(--text-section);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink);
+}
+.glamli-ds .setup-pipeline-sub { color: var(--ink-muted); font-size: var(--text-hint-size); }
+/* A true pill, so it takes the chip radius. (The numbered bullets below are
+   real circles and keep 999px — that is geometry, not the banned pill.) */
+.glamli-ds .setup-statuspill {
+  border-radius: var(--radius-xs);
+  background: var(--confirm-soft);
+  color: var(--confirm);
+  border: 1px solid var(--confirm);
+  font-size: var(--text-micro);
+}
+
+/* ---- Numbered steps ---- */
+.glamli-ds .setup-step::before { background: var(--line); }
+.glamli-ds .setup-step-num {
+  background: var(--action-soft);
+  color: var(--action-dark);
+  font-size: var(--text-hint-size);
+  border-color: var(--paper); /* masks the connector line behind the bullet */
+}
+.glamli-ds .setup-step-main {
+  border: 1px solid var(--line);
+  background: var(--paper-sunken);
+  border-radius: var(--radius-sm);
+}
+.glamli-ds .setup-step-title { color: var(--ink); font-size: var(--text-support-size); }
+.glamli-ds .setup-step-title svg { color: var(--action); }
+.glamli-ds .setup-step-desc { color: var(--ink-muted); font-size: var(--text-hint-size); }
+.glamli-ds .setup-step-clickable .setup-step-main:hover {
+  border-color: var(--action);
+  background: color-mix(in srgb, var(--action-soft) 55%, var(--paper-sunken));
+}
+.glamli-ds .setup-step-clickable .setup-step-main:focus-visible { outline-color: var(--action); }
+
+/* ---- Step 1 tiles ---- */
+.glamli-ds .setup-tile {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+/* The figure is data, so it takes the data face rather than the banned serif. */
+.glamli-ds .setup-tile-num {
+  font-family: var(--font-data);
+  font-size: 20px;
+  color: var(--ink);
+}
+.glamli-ds .setup-tile-label {
+  color: var(--ink-faint);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-eyebrow);
+}
+
+/* ---- Step 2 type cards ---- */
+.glamli-ds .setup-typecard {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.glamli-ds .setup-typecard-head strong { font-size: var(--text-support-size); }
+.glamli-ds .setup-typecard-desc { color: var(--ink-muted); font-size: var(--text-hint-size); }
+.glamli-ds .setup-typecard-count {
+  border-radius: var(--radius-xs);
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+  font-size: var(--text-micro);
+}
+.glamli-ds .setup-typecard[open] > summary { border-bottom: 1px solid var(--line); }
+.glamli-ds .setup-chips-empty { color: var(--ink-faint); font-size: var(--text-hint-size); }
+.glamli-ds .setup-chip:hover {
+  border-color: var(--action);
+  color: var(--action-dark);
+  background: var(--action-soft);
+}
+.glamli-ds .setup-chip:focus-visible { outline-color: var(--action); }
+.glamli-ds .setup-newcolumn {
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--action);
+  background: var(--action-soft);
+  color: var(--action-dark);
+  font-size: var(--text-hint-size);
+}
+
+/* ---- Experiment settings rows ---- */
+.glamli-ds .setup-settings-row {
+  border: 1px solid var(--line);
+  background: var(--paper-sunken);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+.glamli-ds .setup-settings-row:hover {
+  border-color: var(--action);
+  background: color-mix(in srgb, var(--action-soft) 45%, var(--paper-sunken));
+}
+.glamli-ds .setup-settings-row:focus-visible { outline-color: var(--action); }
+.glamli-ds .setup-settings-row-num {
+  background: var(--action-soft);
+  color: var(--action-dark);
+  font-size: var(--text-micro);
+}
+.glamli-ds .setup-settings-row-title {
+  color: var(--ink);
+  font-size: var(--text-support-size);
+  font-weight: var(--weight-semibold);
+}
+.glamli-ds .setup-settings-row-desc { color: var(--ink-muted); font-size: var(--text-hint-size); }
+.glamli-ds .setup-settings-row-current-label {
+  color: var(--ink-faint);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-eyebrow);
+}
+.glamli-ds .setup-settings-row-current-value {
+  color: var(--ink);
+  font-size: var(--text-support-size);
+  font-weight: var(--weight-semibold);
+}
+
+/* ---- "Main decision" callout + attention block ---- */
+.glamli-ds .setup-decision {
+  border-radius: var(--radius-sm);
+  background: var(--action-soft);
+  border: 1px solid var(--action);
+}
+.glamli-ds .setup-decision-eyebrow {
+  color: var(--action-dark);
+  font-size: var(--text-kicker);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-kicker);
+}
+.glamli-ds .setup-decision-title { color: var(--ink); font-size: var(--text-body-size); }
+.glamli-ds .setup-decision-title .mono { color: var(--action-dark); }
+.glamli-ds .setup-decision-body { color: var(--ink-muted); font-size: var(--text-hint-size); }
+.glamli-ds .setup-decision-body .mono { color: var(--ink); }
+.glamli-ds .setup-attention-note { color: var(--ink-faint); font-size: var(--text-micro); }
+
+/* ---- Modal bodies ---- */
+.glamli-ds .xp-cfg-check { color: var(--ink); font-size: var(--text-support-size); }
+.glamli-ds .xp-cfg-check input[type="checkbox"] { accent-color: var(--action); }
+.glamli-ds .xp-cfg-check-help { color: var(--ink-faint); font-size: var(--text-hint-size); }
+.glamli-ds .setup-eval-label {
+  color: var(--ink-faint);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .setup-metric-group-label {
+  color: var(--ink-faint);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-eyebrow);
+}
+/* Matches TextField/TextArea: line-strong at rest, action + the inset ring on
+   focus. `:focus` rather than `:focus-visible` — the legacy rule uses `:focus`
+   and a text input should show the ring on click too. */
+.glamli-ds .setup-eval-input {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: var(--text-support-size);
+}
+.glamli-ds .setup-eval-input:focus {
+  border-color: var(--action);
+  background: var(--paper);
+  box-shadow: var(--focus-ring-inset);
+}
+.glamli-ds .setup-eval-error { color: var(--danger); font-size: var(--text-micro); }
+.glamli-ds .setup-prep-footer-note { color: var(--ink-faint); font-size: var(--text-micro); }
+
+/* ---- Model picker ----
+   No margin-top on `.model-preset-list`: the separation comes from the
+   `.modal-body p` bottom margin above, which fixes every Setup modal at once
+   rather than just this list. */
+.glamli-ds .model-preset-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.glamli-ds .model-preset-card:hover { border-color: var(--action); }
+.glamli-ds .model-preset-card.selected {
+  border-color: var(--action);
+  background: var(--action-soft);
+}
+.glamli-ds .model-preset-card input[type="radio"] { accent-color: var(--action); }
+.glamli-ds .model-preset-count { color: var(--ink-faint); font-size: var(--text-hint-size); }
+.glamli-ds .model-preset-desc { color: var(--ink-muted); font-size: var(--text-hint-size); }
+.glamli-ds .model-chip {
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--line);
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+  font-size: var(--text-micro);
+}
+.glamli-ds .model-preset-card.selected .model-chip {
+  background: var(--paper);
+  border-color: color-mix(in srgb, var(--action) 40%, transparent);
+}
+/* The browser panel was a sage-on-sage block; on paper-sunken it reads as a
+   nested well without spending a semantic colour on it. */
+.glamli-ds .model-custom-browser {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper-sunken);
+}
+.glamli-ds .model-custom-search {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+}
+.glamli-ds .model-custom-search:focus {
+  outline: none;
+  border-color: var(--action);
+  box-shadow: var(--focus-ring-inset);
+}
+.glamli-ds .model-family-chip {
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-size: var(--text-hint-size);
+}
+/* Replaces the one hardcoded literal in Setup: `color: #fbf9f4` (cream). */
+.glamli-ds .model-family-chip.active {
+  background: var(--action);
+  color: var(--paper);
+  border-color: var(--action);
+}
+.glamli-ds .model-custom-list,
+.glamli-ds .model-custom-sidebar {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.glamli-ds .model-custom-sidebar h4 { font-size: var(--text-hint-size); }
+.glamli-ds .model-custom-sidebar-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  background: var(--paper-sunken);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .model-custom-sidebar-item.locked { color: var(--ink-faint); }
+
+/* ---- Shared modal suggestion chips ----
+   Not Setup-owned: ModalSuggest renders in every <Modal> in the app, so this
+   also corrects the already-migrated /upload. Cream footer, sage 999px chips. */
+.glamli-ds .modal-suggest {
+  border-top: 1px solid var(--line);
+  background: var(--paper-sunken);
+}
+.glamli-ds .modal-suggest-label {
+  color: var(--ink-faint);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-kicker);
+}
+.glamli-ds .modal-suggest-chip {
+  color: var(--action-dark);
+  background: var(--action-soft);
+  border: 1px solid color-mix(in srgb, var(--action) 20%, var(--action-soft));
+  border-radius: var(--radius-xs);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .modal-suggest-chip:hover {
+  background: var(--action);
+  color: var(--paper);
+  border-color: var(--action);
+}
+.glamli-ds .modal-suggest-chip:focus-visible { outline-color: var(--action); }
+.glamli-ds .modal-suggest-chip code {
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+}
+
+/* ==========================================================================
+   Cross-page type-scale reconciliation
+   ==========================================================================
+
+   The per-page passes each checked that sizes landed ON the DS scale, but not
+   that the same KIND of element matched across pages. Comparing /setup,
+   /domain and /upload/explore side by side surfaced the leftovers below —
+   mostly on Explore, which was migrated before the type-scale work started,
+   and a handful on Domain where only the modal got sizes.
+
+   Two candidates were dropped after checking they are unreachable rather than
+   merely unstyled: `.rail-item`/`.rail-num` (WorkflowRail sets 13px inline on
+   the nav and its buttons are `font: inherit`, so the legacy 12.5px never
+   applies, and `.rail-num` has no renderer), and `.brand-mark`/`.topbar-meta`
+   (only HomePage renders them, and it is a top-level route outside DsScope).
+
+   Rounding follows the convention set on the Domain modal: prose 17, controls
+   and row titles 14, hints and small body 13, labels and badges 12. Nothing
+   below 12px.
+   -------------------------------------------------------------------------- */
+
+/* ---- Explore: config panel ---- */
+.glamli-ds .xp-cfg-title {
+  font-size: 20px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-heading);
+}
+.glamli-ds .xp-cfg-sub { font-size: var(--text-hint-size); }
+/* Form controls, matching .setup-eval-input. */
+.glamli-ds .xp-cfg-select,
+.glamli-ds .xp-cfg-input { font-size: var(--text-support-size); }
+
+/* ---- Explore: charts and column tiles ---- */
+.glamli-ds .xp-col-name { font-size: var(--text-support-size); }
+.glamli-ds .xp-bar-lab,
+.glamli-ds .xp-bar-val,
+.glamli-ds .xp-box-name,
+.glamli-ds .xp-rank-val { font-size: var(--text-micro); }
+.glamli-ds .xp-rank-name,
+.glamli-ds .xp-prev-legend { font-size: var(--text-hint-size); }
+
+/* ---- Explore: badges and table headers ----
+   `.xp-chip` is the column type badge — the same badge family as `.pill` and
+   `.setup-typecard-count`, both 12px. `.xp-prev-rowhd` was 10.5px, the
+   smallest text in the app. */
+.glamli-ds .xp-chip { font-size: var(--text-micro); }
+.glamli-ds .xp-prev-rowhd { font-size: var(--text-micro); }
+
+/* An icon slot rather than prose, so this tracks the banner title it sits
+   beside rather than the 18px it inherited. */
+.glamli-ds .xp-banner-icon { font-size: 17px; }
+/* The × glyph in a 30×30 button. Matching .xp-modal-title at 20px keeps it
+   optically centred in the same header row. */
+.glamli-ds .xp-modal-close { font-size: 20px; }
+
+/* ==========================================================================
+   Run stage (/run) — legacy re-skin
+   ==========================================================================
+
+   Stage 4, the results surface, and the last large un-migrated page. Same root
+   cause as every stage before it: 205 rules across `rr-*` and `mc-*` written
+   against legacy variable NAMES this layer never redefines. Measured before
+   this block: 113 banned-colour hits across 112 classes, 29 off-scale font
+   sizes, one display-serif heading.
+
+   Run's colour DISCIPLINE was actually the best in the app — zero hardcoded
+   hex/rgb literals, every colour already routed through a token. Only the
+   token vocabulary was wrong.
+
+   CSS-only, forced by unusually wide coupling: 54 class-coupled assertions
+   over 21 classes plus two ID hooks, and `.rr-stat-tile` alone is pinned in
+   FOUR independent places — ASK_TARGET_SELECTOR, the parity-checked
+   `.ask-mode …:hover` group, and two hand-copied assistant test fixtures.
+   Several controls (`.rr-cta`, `.rr-chip-disclosure`, the `rr-att-*` buttons,
+   the fold-spread ticks) are askable ONLY because they are real <button>s.
+
+   The five `--scale-*` tokens were defined here but unused until now; Run's
+   bin tracks and fold-spread marks are what they exist for.
+   -------------------------------------------------------------------------- */
+
+/* ---- Hero ---- */
+.glamli-ds .rr-hero-check {
+  background: var(--confirm-soft);
+  color: var(--confirm);
+  /* 44x44 — a real circle, so 50% stays. */
+}
+.glamli-ds .rr-hero-title { font-size: var(--text-section); }
+.glamli-ds .rr-hero-blurb {
+  color: var(--ink-muted);
+  font-size: var(--text-support-size);
+}
+/* A true text pill, so it takes the chip radius. (The bar tracks further down
+   keep 999px — there the radius only rounds a 4-9px cap, which is what the
+   kit's own Scale does to its interval bar.) */
+.glamli-ds .rr-verdict-pill {
+  border-radius: var(--radius-xs);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .rr-verdict-pill.good { background: var(--confirm-soft); color: var(--confirm); }
+.glamli-ds .rr-verdict-pill.warn { background: var(--caution-soft); color: var(--caution-ink); }
+.glamli-ds .rr-verdict-pill.danger { background: var(--danger-soft); color: var(--danger); }
+.glamli-ds .rr-verdict-pill.neutral { background: var(--paper-sunken); color: var(--ink-muted); }
+.glamli-ds .rr-cta {
+  border-radius: var(--radius-sm);
+  font-size: var(--text-support-size);
+}
+
+/* ---- Stat tiles ---- */
+.glamli-ds .rr-stat-tiles { border-top: 1px solid var(--line); }
+.glamli-ds .rr-stat-tile { border-right: 1px solid var(--line); }
+.glamli-ds .rr-stat-label {
+  color: var(--ink-faint);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-eyebrow);
+}
+.glamli-ds .rr-stat-value {
+  font-family: var(--font-data);
+  font-size: 20px;
+}
+.glamli-ds .rr-stat-value.bad { color: var(--danger); }
+.glamli-ds .rr-stat-sub,
+.glamli-ds .rr-stat-note { color: var(--ink-faint); }
+.glamli-ds .rr-stat-sub { font-size: var(--text-hint-size); }
+.glamli-ds .rr-stat-note { font-size: var(--text-micro); }
+.glamli-ds .rr-stat-more { border-top: 1px solid var(--line); }
+.glamli-ds .rr-stat-disclosure {
+  color: var(--action);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .rr-stat-disclosure:focus-visible { outline-color: var(--action); }
+
+/* ---- TOC + sections ---- */
+.glamli-ds .rr-toc-chip {
+  font-size: var(--text-hint-size);
+  color: var(--ink-muted);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+}
+.glamli-ds .rr-toc-chip:hover { border-color: var(--action); color: var(--action-dark); }
+.glamli-ds .rr-section-number { color: var(--ink-faint); }
+/* Off the display serif — the never list bans it for headings outright. */
+.glamli-ds .rr-section-title {
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink);
+}
+.glamli-ds .rr-section-intro {
+  color: var(--ink-muted);
+  font-size: var(--text-support-size);
+}
+.glamli-ds .rr-verdict-line {
+  color: var(--ink);
+  font-size: var(--text-support-size);
+}
+.glamli-ds .rr-card-title { font-size: var(--text-support-size); }
+.glamli-ds .rr-card-note {
+  color: var(--ink-muted);
+  font-size: var(--text-hint-size);
+}
+
+/* ---- Leaderboard ---- */
+.glamli-ds .rr-leaderboard-head {
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-support-size);
+}
+.glamli-ds .rr-row-wrap { border-bottom: 1px solid var(--line); }
+.glamli-ds .rr-row { background: var(--paper); }
+.glamli-ds .rr-row:hover,
+.glamli-ds .rr-row.open { background: var(--paper-sunken); }
+/*
+ * The readme carves out one exception to "no zebra striping": the winner row
+ * is filled confirm-soft and the baseline row paper-sunken. Neither carries a
+ * modifier class — every row is an identical `.rr-row-wrap` — so the winner is
+ * reached positionally and the baseline via the ` · baseline` marker span it
+ * alone contains. The baseline rule comes second deliberately: a run whose
+ * baseline sorts first must read as the baseline, not as a winner.
+ */
+/* NOT `:first-of-type` — that counts elements of the same TAG, and
+   `.rr-leaderboard-head` is also a <div>, so it claims the slot and the winner
+   row never matched. `:not(.rr-row-wrap ~ .rr-row-wrap)` means "no preceding
+   sibling of this class", which is the real first row. */
+.glamli-ds .rr-row-wrap:not(.rr-row-wrap ~ .rr-row-wrap) .rr-row {
+  background: var(--confirm-soft);
+}
+.glamli-ds .rr-row-wrap:has(.rr-row-name .small) .rr-row { background: var(--paper-sunken); }
+/*
+ * `.muted` is a bare global utility (legacy `--text-2`, a warm grey) used in
+ * nine features including every already-migrated page — Run alone renders it
+ * five times, one of which is the ` · baseline` marker that distinguishes the
+ * baseline row. Scoping it here rather than patching Run's instance fixes the
+ * others at the same time. `.small` is left alone: it sets only a size, and
+ * 12px is already on the scale.
+ */
+.glamli-ds .muted { color: var(--ink-muted); }
+.glamli-ds .rr-row-rank { color: var(--ink-faint); }
+.glamli-ds .rr-row-name { font-size: var(--text-support-size); }
+.glamli-ds .rr-row-badge {
+  border-radius: var(--radius-xs);
+  font-size: var(--text-micro);
+}
+.glamli-ds .rr-row-badge.good { background: var(--confirm-soft); color: var(--confirm); }
+.glamli-ds .rr-row-badge.warn { background: var(--caution-soft); color: var(--caution-ink); }
+.glamli-ds .rr-row-badge.danger { background: var(--danger-soft); color: var(--danger); }
+.glamli-ds .rr-row-badge.neutral { background: var(--paper-sunken); color: var(--ink-muted); }
+.glamli-ds .rr-row-score { font-size: var(--text-support-size); }
+.glamli-ds .rr-row-chev { color: var(--ink-faint); }
+.glamli-ds .rr-row-detail { background: var(--paper-sunken); }
+.glamli-ds .rr-row-detail p { color: var(--ink); font-size: var(--text-hint-size); }
+.glamli-ds .rr-row-detail p.rr-row-prose { color: var(--ink-muted); }
+.glamli-ds .rr-chip-stat {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.glamli-ds .rr-chip-label { color: var(--ink-faint); font-size: var(--text-micro); }
+.glamli-ds .rr-chip-value {
+  font-family: var(--font-data);
+  font-size: var(--text-support-size);
+}
+.glamli-ds .rr-chip-disclosure {
+  color: var(--action);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .rr-chip-disclosure:focus-visible { outline-color: var(--action); }
+.glamli-ds .rr-chip-gloss { color: var(--ink-faint); font-size: var(--text-micro); }
+.glamli-ds .rr-chip-gloss.warn { color: var(--caution-ink); }
+.glamli-ds .rr-chip-gloss.bad { color: var(--danger); }
+
+/* ---- Mistakes / per-class ---- */
+.glamli-ds .rr-mistakes-grid .mc-mistakes-ministats > div {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.glamli-ds .rr-table-eyebrow {
+  color: var(--ink-faint);
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-eyebrow);
+}
+.glamli-ds .rr-perclass-table { font-size: var(--text-hint-size); }
+.glamli-ds .rr-perclass-table th { color: var(--ink-faint); font-size: var(--text-micro); }
+.glamli-ds .rr-perclass-table td { border-top: 1px solid var(--line); }
+.glamli-ds .rr-perclass-table td.bad { color: var(--danger); }
+
+/* ---- Class balance bar ----
+ * The segments are assigned by RANK ORDER (`seg-${i % 6}`), not by meaning, so
+ * the legacy map spent `--warn` on slot 1 and `--danger` on slot 3: a class
+ * that happened to sort third rendered red, reading as an alarm about nothing.
+ * That is "colour as decoration", which the kit calls a defect outright.
+ * Replaced with a neutral ramp — distinguishable without implying a verdict.
+ */
+.glamli-ds .rr-balance-bar { border-radius: var(--radius-xs); }
+.glamli-ds .rr-balance-seg.seg-0, .glamli-ds .rr-balance-swatch.seg-0 { background: var(--action); }
+.glamli-ds .rr-balance-seg.seg-1, .glamli-ds .rr-balance-swatch.seg-1 { background: var(--action-dark); }
+.glamli-ds .rr-balance-seg.seg-2, .glamli-ds .rr-balance-swatch.seg-2 { background: var(--ink-faint); }
+.glamli-ds .rr-balance-seg.seg-3, .glamli-ds .rr-balance-swatch.seg-3 { background: var(--scale-tick); }
+.glamli-ds .rr-balance-seg.seg-4, .glamli-ds .rr-balance-swatch.seg-4 { background: var(--line-strong); }
+.glamli-ds .rr-balance-seg.seg-5, .glamli-ds .rr-balance-swatch.seg-5 { background: var(--paper-sunken); }
+.glamli-ds .rr-balance-legend { color: var(--ink-faint); font-size: var(--text-micro); }
+
+/* ---- Feature attention ---- */
+.glamli-ds .rr-att-picker { border-bottom: 1px solid var(--line); }
+.glamli-ds .rr-att-picker-label { color: var(--ink-faint); font-size: var(--text-hint-size); }
+.glamli-ds .rr-att-class-btn {
+  font-size: var(--text-hint-size);
+  color: var(--ink-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+}
+.glamli-ds .rr-att-class-btn:hover { border-color: var(--action); color: var(--ink); }
+.glamli-ds .rr-att-class-btn.active {
+  background: var(--action-soft);
+  border-color: var(--action);
+  color: var(--action-dark);
+}
+.glamli-ds .rr-att-headrow { border-bottom: 1px solid var(--line); }
+.glamli-ds .rr-att-headrow-name,
+.glamli-ds .rr-att-headrow-desc,
+.glamli-ds .rr-att-headrow-signal {
+  color: var(--ink-faint);
+  font-size: var(--text-micro);
+}
+.glamli-ds .rr-att-row { border-top: 1px solid var(--line); }
+.glamli-ds .rr-att-name { color: var(--ink); font-size: var(--text-support-size); }
+.glamli-ds .rr-att-header:hover .rr-att-name { color: var(--action-dark); }
+.glamli-ds .rr-att-desc { color: var(--ink-faint); font-size: var(--text-hint-size); }
+.glamli-ds .rr-att-desc-pop,
+.glamli-ds .rr-att-scorehelp-pop {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: var(--text-hint-size);
+}
+/* Signal cells: an unfilled/filled ramp, so the tokens are the scale's. */
+.glamli-ds .rr-att-cell { background: var(--paper-sunken); }
+.glamli-ds .rr-att-cell.on { background: var(--action); }
+.glamli-ds .rr-att-band { color: var(--ink-muted); font-size: var(--text-hint-size); }
+.glamli-ds .rr-att-chip {
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  border-radius: var(--radius-xs);
+  background: var(--action-soft);
+  color: var(--action-dark);
+}
+.glamli-ds .rr-att-bin-label {
+  font-size: var(--text-hint-size);
+  color: var(--ink-muted);
+}
+.glamli-ds .rr-att-bin-value { font-size: var(--text-hint-size); }
+.glamli-ds .rr-att-bin-count { color: var(--ink-faint); font-size: var(--text-micro); }
+/* Track and fill keep 999px: at 9px tall that only rounds the cap. */
+.glamli-ds .rr-att-bin-track { background: var(--paper-sunken); }
+.glamli-ds .rr-att-bin-fill { background: var(--action); }
+.glamli-ds .rr-att-dev-axis { background: var(--paper-sunken); }
+.glamli-ds .rr-att-dev-whisker { background: var(--scale-rule); }
+.glamli-ds .rr-att-dev-bar.pos { background: var(--action); }
+.glamli-ds .rr-att-dev-bar.neg { background: var(--danger); }
+.glamli-ds .rr-att-bin.low-n .rr-att-dev-bar { background: var(--ink-faint); }
+.glamli-ds .rr-att-binfoot-swatch { background: var(--ink-faint); }
+.glamli-ds .rr-att-table { font-size: var(--text-hint-size); }
+.glamli-ds .rr-fit-eyebrow {
+  color: var(--ink-faint);
+  font-size: var(--text-micro);
+}
+
+/* ---- mc-* visualisations (fold spread, feature bars, confusion, ministats) ---- */
+.glamli-ds .mc-foldspread-track {
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+}
+/* Neutral sample ticks against an action-blue mean — the summary statistic is
+   the thing being read, so it is the only one that carries colour. */
+.glamli-ds .mc-foldspread-tick::before { background: var(--scale-tick); }
+.glamli-ds .mc-foldspread-mean::before { background: var(--scale-point); }
+.glamli-ds .mc-foldspread-tick:hover::before,
+.glamli-ds .mc-foldspread-tick:focus-visible::before { background: var(--ink); }
+.glamli-ds .mc-foldspread-mean:hover::before,
+.glamli-ds .mc-foldspread-mean:focus-visible::before { background: var(--action-dark); }
+.glamli-ds .mc-foldspread-scale { color: var(--ink-faint); font-size: var(--text-micro); }
+.glamli-ds .mc-foldspread-tip {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .mc-featurebar-name {
+  font-size: var(--text-micro);
+  font-family: var(--font-data);
+  color: var(--ink-muted);
+}
+.glamli-ds .mc-featurebar-track { background: var(--paper-sunken); }
+.glamli-ds .mc-featurebar-fill { background: var(--action); }
+.glamli-ds .mc-featurebar-merit { color: var(--ink-faint); font-size: var(--text-micro); }
+.glamli-ds .mc-errorplot {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.glamli-ds .mc-errorplot-diag { background: var(--scale-rule); }
+.glamli-ds .mc-errorplot-dot { background: var(--action); }
+.glamli-ds .mc-errorplot-caption { color: var(--ink-muted); font-size: var(--text-hint-size); }
+/* The confusion matrix is the one place in Run where colour carries the primary
+   meaning rather than decorating it, so the semantics stay — only the palette
+   moves: diagonal = correct = confirm, off-diagonal = error = danger. */
+.glamli-ds .mc-confusion-table th,
+.glamli-ds .mc-confusion-table td { border: 1px solid var(--line); }
+.glamli-ds .mc-confusion-table th {
+  color: var(--ink-faint);
+  background: var(--paper-sunken);
+}
+.glamli-ds .mc-cell-correct { background: var(--confirm-soft); color: var(--confirm); }
+.glamli-ds .mc-cell-wrong { background: var(--danger-soft); color: var(--danger); }
+.glamli-ds .mc-ministat-value {
+  font-family: var(--font-data);
+  font-size: 20px;
+  color: var(--ink);
+}
+.glamli-ds .mc-ministat-value.good { color: var(--confirm); }
+.glamli-ds .mc-ministat-value.bad { color: var(--danger); }
+.glamli-ds .mc-ministat-label { color: var(--ink-faint); font-size: var(--text-micro); }
+
+/* ---- Feature attention: nested and state selectors ----
+   These are all `.rr-att-* :hover` / `.low-n` / descendant rules, invisible to
+   an audit that renders each class bare — the same gap that hid Domain's
+   bin-preview table chrome. Their legacy selectors are compound, so the
+   overrides need the same shape to out-specify them. */
+.glamli-ds .rr-row.failed:hover { background: var(--paper); }
+.glamli-ds .rr-att-header:hover .rr-att-band { color: var(--ink); }
+.glamli-ds .rr-att-scorehelp-btn {
+  color: var(--ink-faint);
+  font-size: var(--text-micro);
+  border-radius: var(--radius-xs);
+}
+.glamli-ds .rr-att-scorehelp-btn:hover,
+.glamli-ds .rr-att-scorehelp-btn:focus-visible {
+  color: var(--action-dark);
+  background: var(--paper-sunken);
+}
+.glamli-ds .rr-att-scorehelp-btn:focus-visible,
+.glamli-ds .rr-att-chevron-btn:focus-visible { outline-color: var(--action); }
+.glamli-ds .rr-att-chevron { color: var(--ink-faint); }
+.glamli-ds .rr-att-detail {
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.glamli-ds .rr-att-direction {
+  color: var(--ink);
+  font-size: var(--text-support-size);
+}
+.glamli-ds .rr-att-direction code { color: var(--action-dark); }
+.glamli-ds .rr-att-bin:hover:not(:disabled) { background: var(--action-soft); }
+.glamli-ds .rr-att-glass { color: var(--ink-faint); }
+.glamli-ds .rr-att-bin:hover:not(:disabled) .rr-att-glass { color: var(--action-dark); }
+.glamli-ds .rr-att-bin-value .pos { color: var(--action-dark); }
+/* A statistically thin bin is greyed out entirely — that IS the signal, so the
+   whole row drops to ink-faint rather than keeping its direction colour. */
+.glamli-ds .rr-att-bin.low-n .rr-att-bin-fill,
+.glamli-ds .rr-att-bin.low-n .rr-att-bin-value,
+.glamli-ds .rr-att-bin.low-n .rr-att-bin-value .pos,
+.glamli-ds .rr-att-bin.low-n .rr-att-bin-value .neg,
+.glamli-ds .rr-att-bin.low-n .rr-att-bin-count { color: var(--ink-faint); }
+.glamli-ds .rr-att-bin.low-n .rr-att-bin-fill { background: var(--ink-faint); }
+.glamli-ds .rr-att-modal-code {
+  font-family: var(--font-data);
+  font-size: var(--text-support-size);
+  background: var(--action-soft);
+  color: var(--action-dark);
+  border-radius: var(--radius-xs);
+}
+.glamli-ds .rr-att-table th {
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--line);
+}
+.glamli-ds .rr-att-table td {
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.glamli-ds .rr-att-table th.hl,
+.glamli-ds .rr-att-table td.hl {
+  background: var(--action-soft);
+  color: var(--action-dark);
+}
+.glamli-ds .rr-att-table th.hl { border-bottom: 2px solid var(--action); }
+.glamli-ds .rr-fit-eyebrow.good { color: var(--confirm); }
+.glamli-ds .rr-footer { border-top: 1px solid var(--line); }
+
+/* ==========================================================================
+   Paragraph margins — restoring what the DS base rule zeroed
+   ==========================================================================
+
+   `.glamli-ds p { margin: 0 }` (this file, near the top) is the kit's own base
+   rule: the DS lays out with flex and grid gaps, so paragraphs carry no margin
+   of their own. But the legacy pages are plain block flow and set margins per
+   class — and at 0-1-1 the base rule out-specifies every one of them (0-1-0),
+   so it silently zeroed the lot.
+
+   The visible symptom was on /run: `.rr-section-intro` lost the 34px indent
+   that lines section copy up under its title, so every intro hung to the left
+   of the card it introduces while the card (not a <p>) kept its indent.
+   Sweeping for it found 20 classes across five pages with the same problem.
+
+   Each rule below restores the exact legacy value at `p.<class>` (0-1-1),
+   which ties the base rule and wins on source order. The base rule itself is
+   deliberately NOT relaxed — the migrated pages depend on it, and widening it
+   would bring browser-default margins back everywhere.
+
+   `.xp-modal-description` is handled at its existing rule above rather than
+   here, so its colour, size and measure stay in one place.
+   -------------------------------------------------------------------------- */
+
+/* ---- Run ----
+   `.rr-section-intro` also drops the 68ch measure. These intros are captions
+   for the card directly beneath them, and a paragraph introducing a 910px
+   leaderboard that stops at 600px reads as broken alignment rather than as a
+   considered measure. The measure stays on every other paragraph. */
+.glamli-ds p.rr-section-intro {
+  margin: 8px 0 14px 34px;
+  max-width: none;
+}
+.glamli-ds p.rr-verdict-line { margin: 14px 0 0; }
+.glamli-ds p.rr-card-note { margin: 8px 0 0; }
+.glamli-ds p.rr-adv-note { margin: 8px 0 0; }
+.glamli-ds p.rr-hero-blurb { margin: 6px 0 0; }
+.glamli-ds p.rr-att-direction { margin: 0 0 14px; }
+.glamli-ds p.rr-confusion-caption { margin: 12px 0 0; }
+.glamli-ds p.rr-att-footnote { margin: 10px 0 0; }
+
+/* ---- Domain ---- */
+.glamli-ds p.dom-summary-body { margin: 0 0 14px; }
+.glamli-ds p.dom-detail-primer-text { margin: 0 0 12px; }
+.glamli-ds p.dom-strip-note { margin: 0 0 12px; }
+
+/* ---- Setup ---- */
+.glamli-ds p.setup-plan-body { margin: 0 0 14px; }
+.glamli-ds p.setup-decision-body { margin: 8px 0 0; }
+.glamli-ds p.setup-attention-note { margin: 10px 0 0; }
+.glamli-ds p.setup-pipeline-sub { margin: 5px 0 0; }
+
+/* ---- Explore ---- */
+.glamli-ds p.xp-ov-narr { margin: 0 0 12px; }
+
+/* ---- Upload ---- */
+.glamli-ds p.upload-ask-body { margin: 0 0 14px; }
+
+/* ---- Shared ----
+   `.model-preset-desc`'s 22px left indent aligns it under its radio button, so
+   the shorthand has to restate it. It lives inside `.modal-body`, whose own
+   `p` rule sets only `margin-bottom`; this shorthand comes later and replaces
+   it outright rather than compounding. */
+.glamli-ds p.model-preset-desc { margin: 4px 0 8px 22px; }
+.glamli-ds p.bin-preview-note { margin: 12px 0 0; }
+
+/* ==========================================================================
+   Predict stage (/predict) — legacy re-skin
+   ==========================================================================
+
+   Stage 5, and the last page of the migration. Same root cause throughout:
+   55 rules (styles.css:614-832) written against legacy variable NAMES this
+   layer never redefines. Measured before this block: 45 banned-colour hits
+   across 35 classes, 12 off-scale font sizes, and the display serif on
+   `.predict-result-value` — the app's single most important number.
+
+   Predict's colour was already strictly semantic across three channels, so
+   the mapping is one-for-one rather than a redesign:
+     --accent*  "this is the prediction"  -> --action*
+     --warn     epistemic caution         -> --caution*
+     --text-3   absence / invalidity      -> --ink-faint
+
+   CSS-only. 26 class-coupled assertions over 12 classes, and three classes
+   (`.predict-model-field`, `.predict-conf-block`, `.predict-result-value`)
+   are OUTLINE_ONLY entries in askTargetParity.test.ts — picked via the
+   `data-ask-question` opt-in, with a matching `.ask-mode …:hover` rule the
+   test reads from the legacy sheet. Renaming any would break it. Several
+   controls are askable only because they are real <button>s.
+
+   THE HAZARD IN THIS FILE: every `.predict-x.modifier` state override has to
+   be restated alongside its base. The legacy base rules are 0-1-0 and their
+   overrides 0-2-0; scoping a base to `.glamli-ds .predict-x` makes it 0-2-0
+   too, which TIES the override and wins on source order. Verified: scoping
+   `.predict-y-answer` alone repaints a STALE answer as current — the exact
+   failure that state exists to prevent, and no test asserts on colour.
+   -------------------------------------------------------------------------- */
+
+/* ---- Sheet ---- */
+.glamli-ds .predict-sheet {
+  font-family: var(--font-data);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .predict-sheet th,
+.glamli-ds .predict-sheet td {
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.glamli-ds .predict-sheet thead th {
+  background: var(--paper-sunken);
+  color: var(--ink-muted);
+}
+.glamli-ds .predict-sheet tbody td { background: var(--paper); }
+/* A true text capsule ("… 12 more columns →"), not a circle and not a bar
+   track, so 999px is correct and stays. */
+.glamli-ds .predict-scroll-cue {
+  font-family: var(--font-data);
+  font-size: var(--text-micro);
+  color: var(--action-dark);
+  background: var(--action-soft);
+}
+
+/* The sticky target column — action blue marks "this is what the model
+   produces", the one meaning that channel carries on this page. */
+.glamli-ds .predict-sheet-y { border-left: 1px solid var(--line-strong); }
+.glamli-ds .predict-sheet thead .predict-sheet-y {
+  background: var(--action-soft);
+  color: var(--action-dark);
+}
+.glamli-ds .predict-sheet tbody .predict-sheet-y { background: var(--action-soft); }
+.glamli-ds .predict-sheet-flag { color: var(--caution); }
+
+/* Cells keep `border-radius: 0` — they must square up into a grid. */
+.glamli-ds .predict-cell-input {
+  font-family: var(--font-data);
+  font-size: var(--text-hint-size);
+  color: var(--ink);
+}
+.glamli-ds .predict-sheet-cell:has(select)::after {
+  border-right-color: var(--ink-faint);
+  border-bottom-color: var(--ink-faint);
+}
+.glamli-ds .predict-sheet-cell:focus-within { box-shadow: inset 0 0 0 2px var(--action); }
+.glamli-ds .predict-cell-input option { font-family: var(--font-ui); }
+
+.glamli-ds .predict-y-pending { color: var(--ink-faint); font-size: var(--text-support-size); }
+.glamli-ds .predict-y-answer {
+  font-size: var(--text-micro);
+  background: var(--action);
+  color: var(--paper);
+  border-radius: var(--radius-xs);
+}
+/* RESTATED, not inherited — see the hazard note above. Without this the base
+   rule above ties `.predict-y-answer.is-stale` and a stale answer keeps
+   looking authoritative. */
+.glamli-ds .predict-y-answer.is-stale { background: var(--ink-faint); }
+
+/* ---- Hint strip ---- */
+.glamli-ds .predict-hint-strip {
+  background: var(--paper-sunken);
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: var(--text-micro);
+}
+/* Also restated. The color-mix needs a live token or it falls back silently. */
+.glamli-ds .predict-hint-strip.is-caution {
+  background: color-mix(in srgb, var(--caution) 8%, var(--paper-sunken));
+}
+.glamli-ds .predict-hint-col {
+  font-size: var(--text-micro);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  color: var(--ink-muted);
+}
+.glamli-ds .predict-hint-caution { color: var(--caution-ink); }
+
+/* ---- Actions ---- */
+.glamli-ds .predict-error { color: var(--danger); }
+
+/* ---- Result card ----
+   The headline answer moves off the display serif onto the data face at 24px,
+   matching the kit's MetricCard value (IBM Plex Mono, 24px, weight 500). */
+.glamli-ds .predict-result-value {
+  font-family: var(--font-data);
+  font-size: 24px;
+  font-weight: var(--weight-medium);
+  color: var(--ink);
+}
+.glamli-ds .predict-result-value .mono {
+  font-family: var(--font-data);
+  font-size: var(--text-support-size);
+  color: var(--ink-muted);
+}
+.glamli-ds .predict-result-answer { color: var(--action-dark); }
+/* Caution, not danger: a stale answer is "needs a look", not "invalid". */
+.glamli-ds .predict-stale {
+  background: var(--caution-soft);
+  border: 1px solid var(--caution);
+  color: var(--caution-ink);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-hint-size);
+}
+
+/* ---- Confidence bar ----
+   Predict is the ONLY consumer of `.progress-track`/`.progress-fill`, so
+   these are effectively Predict-owned. Left as a proportion bar rather than
+   rebuilt as the kit's ruled Scale: the API returns a top-class/runner-up
+   split, not a point estimate with an interval, so a faithful Scale is
+   blocked on data rather than styling. */
+.glamli-ds .progress-track { background: var(--paper-sunken); }
+.glamli-ds .progress-fill { background: var(--action); }
+.glamli-ds .predict-conf-labels {
+  color: var(--ink-muted);
+  font-size: var(--text-hint-size);
+}
+.glamli-ds .predict-conf-labels .mono { color: var(--ink); }
+
+/* ---- Evidence panels ---- */
+/*
+ * The signals panel spans the card; the prose panels keep their measure.
+ *
+ * All three evidence panels share `.predict-panel` and its `max-width: 78ch`.
+ * That measure is right for the flip hints and the LLM narrative, but the
+ * signals are bordered ROWS — at the uncapped page width their separator rules
+ * stopped 110px short of the card's inner edge and read as truncated hairlines
+ * rather than full-width dividers.
+ *
+ * `:has(.predict-signal)` picks out the signals panel alone: it is the only one
+ * of the three containing that class, so no markup change is needed. Same
+ * technique as the leaderboard's baseline row on /run.
+ */
+.glamli-ds .predict-panel:has(.predict-signal) { max-width: none; }
+/*
+ * The LLM narrative panel spans the card too.
+ *
+ * That paragraph was the NARROWEST thing in the result card — 685px against a
+ * 894px inner width — because it is the only element hitting two caps at once:
+ * `.predict-panel`'s 78ch and the base `.glamli-ds p`'s 68ch measure. The
+ * limitations beneath it are <li>, not <p>, so they escaped the second and ran
+ * wider, and the divider below spans the card. Three widths in one block.
+ *
+ * The narrative has no class of its own, so it is identified structurally.
+ * `:has(> p)` alone would also catch the flip-hints panel, because
+ * `.predict-flip` IS a <p>; keying off `.predict-limitations` instead misses
+ * the narrative entirely when the model returns none. Excluding `.predict-flip`
+ * is the only form that holds in both cases — all three verified in the browser.
+ *
+ * This does put the narrative past the kit's 68ch measure (~145 characters per
+ * line). A deliberate trade: the ragged edges were the visible defect.
+ */
+.glamli-ds .predict-panel:has(> p:not(.predict-flip)),
+.glamli-ds .predict-panel > p:not(.predict-flip) { max-width: none; }
+.glamli-ds .predict-panel-title {
+  font-size: var(--text-micro);
+  letter-spacing: var(--tracking-kicker);
+  color: var(--ink-faint);
+}
+.glamli-ds .predict-signal {
+  border-top: 1px solid var(--line);
+  font-size: var(--text-hint-size);
+  color: var(--ink-muted);
+}
+/* Restated: the base rule above would otherwise tie this on specificity. */
+.glamli-ds .predict-signal:last-child { border-bottom: 1px solid var(--line); }
+.glamli-ds .predict-chip {
+  font-size: var(--text-micro);
+  background: var(--paper-sunken);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xs);
+  color: var(--ink-muted);
+}
+.glamli-ds .predict-flip {
+  font-size: var(--text-hint-size);
+  color: var(--ink-muted);
+}
+.glamli-ds .predict-disclosure {
+  font-size: var(--text-hint-size);
+  color: var(--action);
+}
+.glamli-ds .predict-disclosure:focus-visible { outline-color: var(--action); }
+.glamli-ds .predict-divider { border-top: 1px solid var(--line); }
+
+/* ---- Model picker (borrowed Explore config chrome) ---- */
+.glamli-ds .xp-cfg-label { color: var(--ink-faint); font-size: var(--text-hint-size); }
+.glamli-ds .xp-cfg-field { color: var(--ink); }

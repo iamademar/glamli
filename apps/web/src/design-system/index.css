@@ -1,0 +1,11 @@
+/*
+ * GLAMLI design system.
+ *
+ * styles.css is copied VERBATIM from apps/web-prototype/styles.css — every
+ * colour token, [data-theme]/[data-accent]/[data-density] block, type token,
+ * radius, shadow, and component class is preserved byte-for-byte so the ported
+ * app is pixel-faithful to the prototype. The authoritative contract is
+ * apps/web-prototype/docs/design-system.md. Do not edit tokens here; change the
+ * prototype + doc first, then re-copy.
+ */
+@import "./styles.css";

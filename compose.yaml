@@ -1,0 +1,189 @@
+# GLAMLI local-first stack.
+#
+# Compose-first: this file is the development and study deployment target until
+# Azure is set up (see plans/12-deploy-azure.md). Everything talks over an
+# internal network; only the api and web are meant to be user-facing.
+#
+# Bring up the WEKA backend first (it is the most stable):
+#   docker compose up --build weka-api weka-mcp postgres
+# then add the application services as they come online:
+#   docker compose up --build api worker
+#
+# The frontend is usually run with `npm run dev` for hot reload during
+# development; a containerised build is provided for parity.
+
+services:
+  # --- WEKA Java REST API (imported, WEKA 3.9.6) ---
+  weka-api:
+    build:
+      context: ./services/weka-api
+      dockerfile: Dockerfile
+    image: glamli/weka-api:dev
+    container_name: glamli-weka-api
+    expose:
+      - "7070"
+    # Bound to localhost only; not published to the host network in deployment.
+    ports:
+      - "127.0.0.1:7070:7070"
+    volumes:
+      - weka-models:/app/models
+      - weka-data:/app/data
+    # Bound the container so MaxRAMPercentage is measured against 10g, not the
+    # whole Docker VM. With MaxRAMPercentage=75 the JVM heap is ~7.5 GiB — enough
+    # headroom for legitimately high-cardinality columns and 4-way comparisons
+    # that were previously right at the OOM edge. (A unique-per-row nominal column
+    # will still OOM; that needs a data/type-override fix, not more heap.)
+    mem_limit: 10g
+    environment:
+      PORT: "7070"
+      MODELS_DIR: /app/models
+      DATA_DIR: /app/data
+      MAX_UPLOAD_MB: "100"
+      LOG_LEVEL: INFO
+      # Heap is now bound to the container (mem_limit above), not the host.
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=75.0"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:7070/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    networks: [internal]
+
+  # --- WEKA MCP server (TypeScript) ---
+  # Runs the scaffolded HTTP transport so the API container can reach it.
+  # For local stdio development you usually run it from the host instead.
+  weka-mcp:
+    build:
+      context: ./services/weka-mcp
+      dockerfile: Dockerfile
+    image: glamli/weka-mcp:dev
+    container_name: glamli-weka-mcp
+    # Published to the host so a locally-run api/worker (uvicorn, python -m app.worker)
+    # can reach it at http://localhost:3000/mcp. In an all-compose run the api/worker
+    # reach it in-network as http://weka-mcp:3000/mcp instead.
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      WEKA_API_URL: http://weka-api:7070
+      MCP_HTTP_PORT: "3000"
+    depends_on:
+      weka-api:
+        condition: service_healthy
+    restart: unless-stopped
+    networks: [internal]
+
+  # --- PostgreSQL (study state, telemetry, runs) ---
+  postgres:
+    image: postgres:16
+    container_name: glamli-postgres
+    environment:
+      POSTGRES_USER: glamli
+      POSTGRES_PASSWORD: glamli_dev
+      POSTGRES_DB: glamli
+    ports:
+      # Host port 5433 to avoid colliding with a host-installed Postgres on 5432.
+      # Inside the compose network, services still reach it as postgres:5432.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glamli -d glamli"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [internal]
+
+  # --- FastAPI application (built in plans 03 onward) ---
+  api:
+    build:
+      # Context is the repo root so the Dockerfile can install packages/*.
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: glamli/api:dev
+    container_name: glamli-api
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - ./apps/api/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://glamli:glamli_dev@postgres:5432/glamli
+      WEKA_MCP_URL: http://weka-mcp:3000/mcp
+      WEKA_MCP_TIMEOUT_SECONDS: ${WEKA_MCP_TIMEOUT_SECONDS:-230}
+      WEKA_EXECUTION_SLOTS: ${WEKA_EXECUTION_SLOTS:-2}
+      # Bound every agent call. LangChain's OpenAI default is a 600s timeout with retries,
+      # so an unbounded call can hang for minutes against a throttled deployment.
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-60}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-1024}
+      # Azure OpenAI (or a local stand-in) — set in apps/api/.env, see .env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      weka-mcp:
+        condition: service_started
+    restart: unless-stopped
+    profiles: ["app"]   # opt-in until the API exists: `docker compose --profile app up`
+    networks: [internal]
+
+  # --- Model-run worker (built in plan 09) ---
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: glamli/api:dev
+    container_name: glamli-worker
+    command: ["python", "-m", "app.worker"]
+    env_file:
+      - ./apps/api/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://glamli:glamli_dev@postgres:5432/glamli
+      WEKA_MCP_URL: http://weka-mcp:3000/mcp
+      # Model-run worker knobs (plan 09, master §14); defaults live in app/config.py.
+      WORKER_MAX_CONCURRENT_RUNS: ${WORKER_MAX_CONCURRENT_RUNS:-1}
+      WORKER_RUN_TIMEOUT_SECONDS: ${WORKER_RUN_TIMEOUT_SECONDS:-1800}
+      # Per-call WEKA timeout. Deployed, this MUST stay under the fixed ~240s Container Apps
+      # ingress timeout or the gateway 504s us first (see app/config.py); kept identical here
+      # so local behaviour matches prod.
+      WEKA_MCP_TIMEOUT_SECONDS: ${WEKA_MCP_TIMEOUT_SECONDS:-230}
+      # Threads for the WEKA classifiers that accept -num-slots. Match your weka-api CPU
+      # allowance — more slots than cores is slower, not faster.
+      WEKA_EXECUTION_SLOTS: ${WEKA_EXECUTION_SLOTS:-2}
+      # The worker runs agents too (Recovery); bound them like the api's.
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-60}
+      LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-1024}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      # The executor calls WEKA through weka-mcp, so wait for it to start.
+      weka-mcp:
+        condition: service_started
+    restart: unless-stopped
+    profiles: ["app"]
+    networks: [internal]
+
+  # --- Frontend (containerised build for parity; dev uses `npm run dev`) ---
+  # NOTE: apps/web/Dockerfile is added in plan 02. Until then this service is
+  # only reachable via the opt-in `app` profile, so `docker compose up` (default
+  # profile) ignores it and will not fail.
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    image: glamli/web:dev
+    container_name: glamli-web
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - api
+    profiles: ["app"]
+    networks: [internal]
+
+volumes:
+  pgdata:
+  weka-models:
+  weka-data:
+
+networks:
+  internal:
+    driver: bridge

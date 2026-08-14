@@ -1,0 +1,11 @@
+{
+  "name": "glamli",
+  "private": true,
+  "description": "GLAMLI monorepo — guided LLM-assisted ML research application",
+  "license": "GPL-2.0-or-later",
+  "workspaces": [
+    "apps/web",
+    "packages/study-events",
+    "packages/contracts"
+  ]
+}

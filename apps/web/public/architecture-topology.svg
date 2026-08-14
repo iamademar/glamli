@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" role="img" aria-labelledby="top-title top-desc">
+  <title id="top-title">GLAMLI deployed topology on Azure</title>
+  <desc id="top-desc">The React frontend is hosted on an Azure Static Web App whose linked backend proxies /api calls to the glamli-api Container App, the only one with external ingress. glamli-api and the glamli-worker share one image; the worker is pinned to exactly one replica and claims queued model runs from Postgres, which doubles as the job queue. Both WEKA services — the weka-mcp Node server and the Java weka-api — are internal-only and scale to zero, so a warm-up endpoint pings them when the Upload stage mounts. A fixed 240 second Container Apps ingress timeout governs the per-call WEKA budget of 230 seconds.</desc>
+
+  <defs>
+    <marker id="t-kraft" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5B707E"></path>
+    </marker>
+    <marker id="t-sage" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0E62A8"></path>
+    </marker>
+    <marker id="t-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B87514"></path>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="700" fill="#F4F6F7"></rect>
+
+  <text x="14" y="26" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="15" font-weight="600" fill="#16232C">GLAMLI — deployed topology</text>
+  <text x="14" y="44" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="9" fill="#3E5262">One external ingress. Postgres is the job queue. Both WEKA services scale to zero.</text>
+
+
+  <rect x="14" y="150" width="118" height="86" rx="4" fill="#ffffff" stroke="#5B707E" stroke-width="1.5"></rect>
+  <text x="73" y="180" text-anchor="middle" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="11.5" font-weight="600" fill="#16232C">Browser</text>
+  <text x="73" y="199" text-anchor="middle" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="8" fill="#3E5262">participant</text>
+  <text x="73" y="216" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#5B707E">cookie session</text>
+
+
+  <rect x="162" y="150" width="130" height="86" rx="4" fill="#ffffff" stroke="#0E62A8" stroke-width="1.5"></rect>
+  <text x="227" y="176" text-anchor="middle" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="11" font-weight="600" fill="#0B4E86">Static Web App</text>
+  <text x="227" y="193" text-anchor="middle" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="8" fill="#3E5262">React + Vite bundle</text>
+  <text x="227" y="210" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#5B707E">linkedBackends →</text>
+  <text x="227" y="222" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#5B707E">no CORS</text>
+
+  <line x1="132" y1="193" x2="158" y2="193" stroke="#5B707E" stroke-width="1.5" marker-end="url(#t-kraft)"></line>
+
+
+  <rect x="330" y="96" width="452" height="446" rx="6" fill="none" stroke="#0E62A8" stroke-width="1.2" stroke-dasharray="4,3"></rect>
+  <text x="556" y="114" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="8" letter-spacing="0.08em" font-weight="600" fill="#0B4E86">AZURE CONTAINER APPS ENVIRONMENT · VNet</text>
+
+
+  <rect x="348" y="132" width="196" height="94" rx="4" fill="#E7F0F8" stroke="#0E62A8" stroke-width="1.8"></rect>
+  <text x="358" y="153" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="9.5" font-weight="600" fill="#0B4E86">glamli-api</text>
+  <text x="358" y="169" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="8" fill="#0B4E86">FastAPI · agents · SSE</text>
+  <rect x="358" y="178" width="104" height="14" rx="3" fill="#ffffff" stroke="#0E62A8" stroke-width="0.8"></rect>
+  <text x="364" y="188" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" font-weight="600" fill="#0B4E86">EXTERNAL INGRESS</text>
+  <text x="358" y="207" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#0E62A8">:8000 · 0.5 CPU / 1Gi</text>
+  <text x="358" y="219" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#0E62A8">min 1 · max 3</text>
+
+  <line x1="292" y1="193" x2="344" y2="177" stroke="#0E62A8" stroke-width="1.6" marker-end="url(#t-sage)"></line>
+  <text x="311" y="165" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="6.5" fill="#0E62A8">/api/*</text>
+
+
+  <rect x="348" y="248" width="196" height="94" rx="4" fill="#E7F0F8" stroke="#0E62A8" stroke-width="1.8"></rect>
+  <text x="358" y="269" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="9.5" font-weight="600" fill="#0B4E86">glamli-worker</text>
+  <text x="358" y="285" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="8" fill="#0B4E86">model-runner · executor</text>
+  <rect x="358" y="294" width="88" height="14" rx="3" fill="#ffffff" stroke="#5B707E" stroke-width="0.8"></rect>
+  <text x="364" y="304" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" font-weight="600" fill="#5B707E">NO INGRESS</text>
+  <text x="358" y="323" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#0E62A8">same image as api</text>
+  <text x="358" y="335" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" font-weight="600" fill="#8A570F">min 1 · max 1 — pinned</text>
+
+
+  <rect x="586" y="132" width="178" height="94" rx="4" fill="#ffffff" stroke="#5B707E" stroke-width="1.5"></rect>
+  <text x="596" y="153" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="9.5" font-weight="600" fill="#16232C">glamli-weka-mcp</text>
+  <text x="596" y="169" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="8" fill="#3E5262">Node · MCP · 48 tools</text>
+  <rect x="596" y="178" width="84" height="14" rx="3" fill="#F4F6F7" stroke="#5B707E" stroke-width="0.8"></rect>
+  <text x="602" y="188" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" font-weight="600" fill="#5B707E">INTERNAL ONLY</text>
+  <text x="596" y="207" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#5B707E">:3000 · 0.25 CPU</text>
+  <text x="596" y="219" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" font-weight="600" fill="#8A570F">min 0 — scales to zero</text>
+
+
+  <rect x="586" y="248" width="178" height="94" rx="4" fill="#ffffff" stroke="#5B707E" stroke-width="1.5"></rect>
+  <text x="596" y="269" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="9.5" font-weight="600" fill="#16232C">glamli-weka-api</text>
+  <text x="596" y="285" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="8" fill="#3E5262">Java/Javalin · WEKA 3.9.6</text>
+  <rect x="596" y="294" width="84" height="14" rx="3" fill="#F4F6F7" stroke="#5B707E" stroke-width="0.8"></rect>
+  <text x="602" y="304" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" font-weight="600" fill="#5B707E">INTERNAL ONLY</text>
+  <text x="596" y="323" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#5B707E">:7070 · 2.0 CPU / 4Gi</text>
+  <text x="596" y="335" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" font-weight="600" fill="#8A570F">min 0 — scales to zero</text>
+
+
+  <line x1="544" y1="166" x2="582" y2="166" stroke="#0E62A8" stroke-width="1.6" marker-end="url(#t-sage)"></line>
+  <text x="563" y="160" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="6.5" fill="#0E62A8">JSON-RPC</text>
+
+
+  <path d="M544,282 L565,282 L565,205 L582,205" fill="none" stroke="#0E62A8" stroke-width="1.6" marker-end="url(#t-sage)"></path>
+
+
+  <line x1="675" y1="226" x2="675" y2="244" stroke="#5B707E" stroke-width="1.6" marker-end="url(#t-kraft)"></line>
+
+
+  <path d="M446,226 L446,238 L520,238 L520,318 L582,318" fill="none" stroke="#B87514" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#t-warn)"></path>
+  <text x="530" y="233" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="6.5" fill="#8A570F">upload seam — direct multipart</text>
+
+
+  <rect x="586" y="360" width="178" height="52" rx="4" fill="#FBF1E0" stroke="#B87514" stroke-width="1.2"></rect>
+  <text x="596" y="377" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" font-weight="600" fill="#8A570F">INGRESS TIMEOUT ~240s</text>
+  <text x="596" y="391" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.2" fill="#3E5262">fixed by Container Apps, unsettable.</text>
+  <text x="596" y="403" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.2" fill="#3E5262">Per-call WEKA budget pinned to 230s.</text>
+
+
+  <path d="M73,236 L73,506 L311,506 L311,206 L344,206" fill="none" stroke="#5B707E" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#t-kraft)"></path>
+  <text x="192" y="522" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#5B707E">POST /api/weka/warmup on Upload mount</text>
+  <text x="192" y="533" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#5B707E">— wakes both zero-scaled services</text>
+
+
+  <path d="M348,150 L316,150 L316,128 L73,128 L73,146" fill="none" stroke="#0E62A8" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#t-sage)"></path>
+  <text x="210" y="123" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#0E62A8">SSE · GET /api/model-runs/{id}/events</text>
+
+
+  <rect x="330" y="562" width="452" height="112" rx="6" fill="none" stroke="#5B707E" stroke-width="1.2" stroke-dasharray="4,3"></rect>
+  <text x="556" y="580" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="8" letter-spacing="0.08em" font-weight="600" fill="#5B707E">DATA &amp; PLATFORM SERVICES</text>
+
+  <rect x="346" y="592" width="196" height="66" rx="4" fill="#E7F0F8" stroke="#0E62A8" stroke-width="1.5"></rect>
+  <text x="356" y="611" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="9" font-weight="600" fill="#0B4E86">PostgreSQL Flexible Server</text>
+  <text x="356" y="626" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.8" fill="#0B4E86">study state · telemetry · runs</text>
+  <text x="356" y="641" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.5" font-weight="600" fill="#0E62A8">…and the job queue</text>
+  <text x="356" y="652" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#5B707E">FOR UPDATE SKIP LOCKED · no Redis/Celery</text>
+
+  <rect x="562" y="592" width="204" height="66" rx="4" fill="#ffffff" stroke="#5B707E" stroke-width="1.2"></rect>
+  <text x="572" y="611" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="8" fill="#3E5262">Key Vault · secrets</text>
+  <text x="572" y="626" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="8" fill="#3E5262">Blob Storage · artifacts</text>
+  <text x="572" y="641" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="8" fill="#3E5262">App Insights · ops only</text>
+  <text x="572" y="653" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#5B707E">4 user-assigned managed identities</text>
+
+  <line x1="420" y1="342" x2="420" y2="588" stroke="#0E62A8" stroke-width="1.4" marker-end="url(#t-sage)"></line>
+  <text x="430" y="452" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#0E62A8">claim · heartbeat · progress</text>
+  <path d="M470,226 L470,250 L482,250 L482,588" fill="none" stroke="#0E62A8" stroke-width="1.4" marker-end="url(#t-sage)"></path>
+  <text x="492" y="530" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#0E62A8">enqueue · read</text>
+
+
+  <rect x="834" y="150" width="152" height="104" rx="4" fill="#ffffff" stroke="#5B707E" stroke-width="1.5"></rect>
+  <text x="910" y="174" text-anchor="middle" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="10.5" font-weight="600" fill="#16232C">LLM provider</text>
+  <text x="844" y="194" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#3E5262">OpenAI-compatible</text>
+  <text x="844" y="206" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7.2" fill="#3E5262">or Azure OpenAI</text>
+  <text x="844" y="224" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">temperature 0 · 60s timeout</text>
+  <text x="844" y="238" font-family="&#39;Source Sans 3&#39;, sans-serif" font-size="7.5" fill="#3E5262">structured output only</text>
+  <text x="844" y="249" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="6.8" fill="#5B707E">external to the VNet</text>
+
+  <path d="M544,143 L800,143 L800,180 L830,180" fill="none" stroke="#5B707E" stroke-width="1.4" marker-end="url(#t-kraft)"></path>
+  <path d="M544,330 L574,330 L574,352 L806,352 L806,240 L830,240" fill="none" stroke="#5B707E" stroke-width="1.4" marker-end="url(#t-kraft)"></path>
+  <text x="700" y="138" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="6.5" fill="#5B707E">agent calls</text>
+  <text x="700" y="348" text-anchor="middle" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="6.5" fill="#5B707E">recovery agent</text>
+
+  <text x="986" y="690" text-anchor="end" font-family="&#39;IBM Plex Mono&#39;, monospace" font-size="7" fill="#5B707E">source: apps/api/app/config.py · compose.yaml</text>
+</svg>
